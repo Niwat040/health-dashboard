@@ -3,7 +3,6 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
 
-// สร้าง JWT Token
 const generateToken = (userId) => {
   return jwt.sign(
     { id: userId },
@@ -19,8 +18,6 @@ const register = async (req, res) => {
 
     const { name, email, password, role } = req.body;
 
-
-    // ตรวจข้อมูล
     if (!name || !email || !password) {
       return res.status(400).json({
         message: "Please provide name, email and password"
@@ -28,7 +25,6 @@ const register = async (req, res) => {
     }
 
 
-    // ตรวจ email ซ้ำ
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
@@ -38,11 +34,9 @@ const register = async (req, res) => {
     }
 
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
 
-    // สร้าง User
     const user = await User.create({
       name,
       email,
@@ -51,7 +45,6 @@ const register = async (req, res) => {
     });
 
 
-    // สร้าง Token
     const token = generateToken(user._id);
 
 
@@ -84,7 +77,6 @@ const login = async (req, res) => {
 
     const { email, password } = req.body;
 
-
     if (!email || !password) {
       return res.status(400).json({
         message: "Please provide email and password"
@@ -92,7 +84,6 @@ const login = async (req, res) => {
     }
 
 
-    // หา User
     const user = await User.findOne({ email });
 
     if (!user) {
@@ -102,7 +93,6 @@ const login = async (req, res) => {
     }
 
 
-    // ตรวจ Password
     const passwordMatch = await bcrypt.compare(
       password,
       user.password
@@ -116,7 +106,6 @@ const login = async (req, res) => {
     }
 
 
-    // สร้าง Token
     const token = generateToken(user._id);
 
 

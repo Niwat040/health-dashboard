@@ -248,16 +248,7 @@ export default function Appointments() {
 
       </Card>
 
-
-
-
-
-
-
       {/* Appointment List */}
-
-
-
       <Card>
         {appointments.length === 0 ? (
           <EmptyState message="No appointments available." />
