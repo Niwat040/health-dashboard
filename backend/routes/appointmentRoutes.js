@@ -7,14 +7,17 @@ const {
     deleteAppointment
 } = require("../controllers/appointmentController");
 
+const { protect } = require("../middleware/authMiddleware");
+const { requireRole } = require("../middleware/rbacMiddleware");
+const patientOnly = requireRole("user");
 const router = express.Router();
 
-router.get("/", getAppointments);
+router.get("/", protect, patientOnly, getAppointments);
 
-router.post("/", createAppointment);
+router.post("/", protect, patientOnly, createAppointment);
 
-router.put("/:id", updateAppointment);
+router.put("/:id", protect, patientOnly, updateAppointment);
 
-router.delete("/:id", deleteAppointment);
+router.delete("/:id", protect, patientOnly, deleteAppointment);
 
 module.exports = router;

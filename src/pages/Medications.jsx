@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useMedication } from "../context/MedicationContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -8,7 +8,8 @@ import {
     Button,
     Input,
     Badge,
-    EmptyState
+    EmptyState,
+    ConfirmModal
 } from "../components/ui";
 
 
@@ -37,6 +38,30 @@ export default function Medications() {
     });
 
     const [editingId, setEditingId] = useState(null);
+
+    const [medicationToDelete, setMedicationToDelete] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+
+    const closeDeleteModal = useCallback(() => {
+        if (deleting) return;
+        setMedicationToDelete(null);
+    }, [deleting]);
+
+    const handleConfirmDelete = async () => {
+        if (!medicationToDelete || deleting) return;
+
+        setDeleting(true);
+
+        try {
+            await deleteMedication(medicationToDelete._id);
+            setMedicationToDelete(null);
+        } catch (error) {
+            console.error("Delete medication error:", error);
+            window.alert("Failed to delete the medication. Please try again.");
+        } finally {
+            setDeleting(false);
+        }
+    };
 
 
 
@@ -269,7 +294,7 @@ export default function Medications() {
 
                                                 <Button
                                                     className="bg-red-500 hover:bg-red-600"
-                                                    onClick={() => deleteMedication(item._id)}
+                                                    onClick={() => setMedicationToDelete(item)}
                                                 >
                                                     Delete
                                                 </Button>
@@ -284,9 +309,17 @@ export default function Medications() {
                     </table>
                 </div>
             </Card>
-
-
-
+            <ConfirmModal
+                isOpen={Boolean(medicationToDelete)}
+                title="Delete Medication?"
+                message="Are you sure you want to delete this medication? This action cannot be undone."
+                confirmText="Delete Medication"
+                cancelText="Cancel"
+                danger
+                loading={deleting}
+                onConfirm={handleConfirmDelete}
+                onCancel={closeDeleteModal}
+            />
         </div>
 
     );

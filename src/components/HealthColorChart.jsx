@@ -1,33 +1,21 @@
-import {
-  PieChart,
-  Pie,
-  Cell,
-  Tooltip,
-  ResponsiveContainer
-} from "recharts";
 
-
+import { useTheme } from "../context/ThemeContext";
 import { useHealth } from "../context/HealthContext";
-import { calculateTrafficColor } from "../utils/pingpongRule";
-
 
 import {
   Card,
+  Badge,
   SectionTitle
 } from "./ui";
 
-
-
-export default function HealthColorChart() {
-
+export default function RiskFactorCard() {
+  const { darkMode } = useTheme();
   const { records, loading } = useHealth();
-
-
 
   if (loading) {
     return (
       <Card>
-        กำลังโหลดข้อมูล Health Color...
+        Loading risk factor data...
       </Card>
     );
   }
@@ -35,161 +23,69 @@ export default function HealthColorChart() {
   if (records.length === 0) {
     return (
       <Card>
-        ยังไม่มีข้อมูล Health Color
+        No health records available.
       </Card>
     );
   }
 
+  const latest = records[records.length - 1];
 
+  const riskFactors = [];
 
+  if (latest.bmi >= 25) {
+    riskFactors.push("High BMI");
+  }
 
-  const colorCount = {
+  if (Number(latest.bloodPressure) >= 140) {
+    riskFactors.push("High Blood Pressure");
+  }
 
-    green: 0,
-    yellow: 0,
-    orange: 0,
-    red: 0
+  if (latest.bloodSugar >= 126) {
+    riskFactors.push("High Blood Sugar");
+  }
 
-  };
-
-
-
-
-  records.forEach(record => {
-
-
-    const result =
-      calculateTrafficColor(record);
-
-
-    if (colorCount[result.color] !== undefined) {
-      colorCount[result.color]++;
-    }
-
-
-  });
-
-
-
-
-
-  const data = [
-
-    {
-      name: "สีเขียว",
-      value: colorCount.green,
-      color: "#22c55e"
-    },
-
-    {
-      name: "สีเหลือง",
-      value: colorCount.yellow,
-      color: "#eab308"
-    },
-
-    {
-      name: "สีส้ม",
-      value: colorCount.orange,
-      color: "#f97316"
-    },
-
-    {
-      name: "สีแดง",
-      value: colorCount.red,
-      color: "#ef4444"
-    }
-
-  ];
-
-
-
-
+  if (latest.heartRate > 100) {
+    riskFactors.push("High Heart Rate");
+  }
 
   return (
-
     <Card>
+      <SectionTitle title="Risk Factors" />
 
-
-      <SectionTitle
-        title="Health Color History"
-        subtitle="Pingpong 7 Colors Health Status"
-      />
-
-
-
-
-
-      <div className="
-        mt-5
-        w-full
-        h-[300px]
-      ">
-
-
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
+      <div className="mt-4">
+        <Badge
+          className={`${
+            riskFactors.length === 0
+              ? darkMode
+                ? "bg-green-900 text-green-300"
+                : "bg-green-100 text-green-700"
+              : darkMode
+                ? "bg-red-900 text-red-300"
+                : "bg-red-100 text-red-700"
+          }`}
         >
-
-
-          <PieChart>
-
-
-            <Pie
-
-              data={data}
-
-              dataKey="value"
-
-              nameKey="name"
-
-              cx="50%"
-
-              cy="50%"
-
-              outerRadius={100}
-
-              label
-
-            >
-
-
-              {
-                data.map(
-                  (item, index) => (
-
-                    <Cell
-
-                      key={index}
-
-                      fill={item.color}
-
-                    />
-
-                  )
-                )
-              }
-
-
-            </Pie>
-
-
-            <Tooltip />
-
-
-          </PieChart>
-
-
-        </ResponsiveContainer>
-
-
+          {riskFactors.length === 0 ? "Low Risk" : "Attention"}
+        </Badge>
       </div>
 
+      <ul className="mt-5 space-y-3">
+        {riskFactors.map((item, index) => (
+          <li
+            key={index}
+            className={`flex items-center gap-3 rounded-lg p-3 ${
+              darkMode
+                ? "bg-zinc-800 text-slate-200"
+                : "bg-slate-50 text-slate-700"
+            }`}
+          >
+            <span className="text-red-500 text-lg">
+              ●
+            </span>
 
-
-
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
     </Card>
-
   );
-
 }

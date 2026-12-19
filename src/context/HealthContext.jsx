@@ -1,9 +1,10 @@
-
 import {
   createContext,
   useContext,
   useEffect,
-  useState
+  useState,
+  useCallback,
+  useRef
 } from "react";
 
 import { useAuth } from "./AuthContext";
@@ -15,97 +16,107 @@ import {
   deleteHealthRecord
 } from "../services/healthService";
 
-
 const HealthContext = createContext();
 
-
 export const HealthProvider = ({ children }) => {
-
   const { token } = useAuth();
 
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // ใช้ระบุคำขอปัจจุบัน ป้องกันผลลัพธ์จากคำขอเก่า
+  const requestIdRef = useRef(0);
 
+  const fetchRecords = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
 
-  const fetchRecords = async () => {
+    if (!token) {
+      setRecords([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
       const data = await getHealthRecords();
 
-      console.log("Health records from API:", data);
+      // ไม่ใช้ผลลัพธ์หากมีคำขอใหม่กว่าแล้ว
+      if (requestId !== requestIdRef.current) {
+        return;
+      }
 
-      setRecords(data);
+      setRecords(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error("Failed to fetch health records:", error);
+      if (requestId === requestIdRef.current) {
+        console.error("Failed to fetch health records:", error);
+        setRecords([]);
+      }
     } finally {
-      setLoading(false);
-    }
-  };
-
-
-  useEffect(() => {
-    if (token) {
-      fetchRecords();
-    } else {
-      setRecords([]);
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
   }, [token]);
 
+  useEffect(() => {
+    // ยกเลิกผลลัพธ์จากคำขอที่เริ่มก่อน Token เปลี่ยน
+    requestIdRef.current += 1;
+
+    // ล้างข้อมูลเดิมทันทีเมื่อเปลี่ยนบัญชี
+    setRecords([]);
+
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    fetchRecords();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [token, fetchRecords]);
 
   const addRecord = async (record) => {
-    try {
-      const newRecord = await createHealthRecord(record);
-
-      setRecords(prev => [
-        ...prev,
-        newRecord
-      ]);
-
-      return newRecord;
-    } catch (error) {
-      console.error("Failed to add health record:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to add a health record.");
     }
-  };
 
+    const newRecord = await createHealthRecord(record);
+
+    setRecords((prev) => [...prev, newRecord]);
+
+    return newRecord;
+  };
 
   const updateRecord = async (id, updatedData) => {
-    try {
-      const updatedRecord =
-        await updateHealthRecord(id, updatedData);
-
-      setRecords(prev =>
-        prev.map(record =>
-          record._id === id
-            ? updatedRecord
-            : record
-        )
-      );
-
-      return updatedRecord;
-    } catch (error) {
-      console.error("Failed to update health record:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to update a health record.");
     }
-  };
 
+    const updatedRecord = await updateHealthRecord(id, updatedData);
+
+    setRecords((prev) =>
+      prev.map((record) =>
+        record._id === id ? updatedRecord : record
+      )
+    );
+
+    return updatedRecord;
+  };
 
   const deleteRecord = async (id) => {
-    try {
-      await deleteHealthRecord(id);
-
-      setRecords(prev =>
-        prev.filter(record => record._id !== id)
-      );
-    } catch (error) {
-      console.error("Failed to delete health record:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to delete a health record.");
     }
-  };
 
+    await deleteHealthRecord(id);
+
+    setRecords((prev) =>
+      prev.filter((record) => record._id !== id)
+    );
+  };
 
   return (
     <HealthContext.Provider
@@ -122,7 +133,6 @@ export const HealthProvider = ({ children }) => {
     </HealthContext.Provider>
   );
 };
-
 
 export const useHealth = () => {
   return useContext(HealthContext);

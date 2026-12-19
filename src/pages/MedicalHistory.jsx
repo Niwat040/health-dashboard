@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useMedical } from "../context/MedicalContext";
 import { useTheme } from "../context/ThemeContext";
 
@@ -7,7 +7,8 @@ import {
   Card,
   Button,
   Input,
-  EmptyState
+  EmptyState,
+  ConfirmModal
 } from "../components/ui";
 
 
@@ -37,6 +38,30 @@ export default function MedicalHistory() {
   });
 
   const [editingId, setEditingId] = useState(null);
+
+  const [historyToDelete, setHistoryToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const closeDeleteModal = useCallback(() => {
+    if (deleting) return;
+    setHistoryToDelete(null);
+  }, [deleting]);
+
+  const handleConfirmDelete = async () => {
+    if (!historyToDelete || deleting) return;
+
+    setDeleting(true);
+
+    try {
+      await deleteHistory(historyToDelete._id);
+      setHistoryToDelete(null);
+    } catch (error) {
+      console.error("Delete medical history error:", error);
+      window.alert("Failed to delete the medical history. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
 
 
@@ -274,7 +299,7 @@ export default function MedicalHistory() {
 
                         <Button
                           className="bg-red-500 hover:bg-red-600"
-                          onClick={() => deleteHistory(item._id)}
+                          onClick={() => setHistoryToDelete(item)}
                         >
                           Delete
                         </Button>
@@ -289,6 +314,17 @@ export default function MedicalHistory() {
           </table>
         </div>
       </Card>
+      <ConfirmModal
+        isOpen={Boolean(historyToDelete)}
+        title="Delete Medical History?"
+        message="Are you sure you want to delete this medical history? This action cannot be undone."
+        confirmText="Delete Medical History"
+        cancelText="Cancel"
+        danger
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeDeleteModal}
+      />
     </div>
 
   );

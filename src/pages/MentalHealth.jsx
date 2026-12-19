@@ -3,6 +3,12 @@ import { useState }
 import { useMentalHealth }
     from "../context/MentalHealthContext";
 
+import { useLanguage }
+    from "../context/LanguageContext";
+
+import { getMoodLabel }
+    from "../utils/moodLabel";
+
 import MentalHealthSummaryCard
     from "../components/MentalHealthSummaryCard";
 
@@ -22,6 +28,7 @@ import {
 
 export default function MentalHealth() {
 
+    const { t } = useLanguage();
 
     const {
         mentalRecords,
@@ -92,7 +99,7 @@ export default function MentalHealth() {
             form.st5 === "" ||
             form.mood.trim() === ""
         ) {
-            alert("กรุณากรอกข้อมูลให้ครบ");
+            alert("Please complete all fields.");
             return;
         }
 
@@ -102,13 +109,13 @@ export default function MentalHealth() {
 
 
         if (phq9 < 0 || phq9 > 27) {
-            alert("PHQ-9 ต้องอยู่ระหว่าง 0 - 27");
+            alert("PHQ-9 score must be between 0 and 27.");
             return;
         }
 
 
         if (st5 < 0 || st5 > 15) {
-            alert("ST-5 ต้องอยู่ระหว่าง 0 - 15");
+            alert("ST-5 score must be between 0 and 15.");
             return;
         }
 
@@ -146,7 +153,7 @@ export default function MentalHealth() {
                 error
             );
 
-            alert("บันทึกข้อมูลไม่สำเร็จ");
+            alert("Failed to save the mental health record.");
 
         }
 
@@ -159,7 +166,7 @@ export default function MentalHealth() {
 
                 title="Mental Health"
 
-                subtitle="ประเมินและติดตามสุขภาพจิต"
+                subtitle="Assess and monitor your mental health."
 
             />
             <MentalHealthSummaryCard />
@@ -212,7 +219,7 @@ export default function MentalHealth() {
 
                     onChange={handleChange}
 
-                    placeholder="Mood วันนี้"
+                    placeholder="Today's mood"
 
                 />
 
@@ -236,7 +243,7 @@ export default function MentalHealth() {
 
                 <SectionTitle
                     title="Mental Health History"
-                    subtitle="ประวัติการประเมินที่ผ่านมา"
+                    subtitle="Previous assessment records"
                 />
 
                 {
@@ -251,7 +258,7 @@ export default function MentalHealth() {
                         mentalRecords.length === 0
                             ?
                             <p className="text-slate-500">
-                                ยังไม่มีข้อมูล
+                                No assessment records available.
                             </p>
 
                             :
@@ -279,7 +286,7 @@ export default function MentalHealth() {
                                     </p>
 
                                     <p>
-                                        Mood : {record.mood}
+                                        Mood : {getMoodLabel(record.mood, t)}
                                     </p>
 
                                     <div className="flex gap-2">

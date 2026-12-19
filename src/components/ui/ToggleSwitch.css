@@ -1,0 +1,77 @@
+/* From Uiverse.io by alexruix - https://uiverse.io/alexruix/silent-otter-72 */
+/* MIT License, Copyright (c) alexruix (Alex Ruiz) */
+
+.uiverse-toggle-switch {
+  font-size: 12px;
+  position: relative;
+  display: inline-block;
+  width: 3.5em;
+  height: 2em;
+  flex-shrink: 0;
+}
+
+.uiverse-toggle-switch__input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.uiverse-toggle-switch__slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #b0b0b0;
+  border: 1px solid #b0b0b0;
+  transition: 0.4s;
+  border-radius: 32px;
+  outline: none;
+}
+
+.uiverse-toggle-switch__slider:before {
+  position: absolute;
+  content: "";
+  height: 2em;
+  width: 2em;
+  border-radius: 50%;
+  outline: 2px solid #b0b0b0;
+  left: -1px;
+  bottom: -1px;
+  background-color: #fff;
+  transition: transform 0.25s ease-in-out 0s;
+}
+
+.uiverse-toggle-switch__icon {
+  opacity: 0;
+  height: 0.7em;
+  width: 0.7em;
+  stroke-width: 8;
+  position: absolute;
+  z-index: 1;
+  stroke: #222222;
+  right: 60%;
+  top: 30%;
+  transition: right ease-in-out 0.3s, opacity ease-in-out 0.15s;
+}
+
+.uiverse-toggle-switch__input:checked + .uiverse-toggle-switch__slider {
+  background-color: #222222;
+}
+
+.uiverse-toggle-switch__input:checked
+  + .uiverse-toggle-switch__slider
+  .uiverse-toggle-switch__icon {
+  opacity: 1;
+  right: 20%;
+}
+
+.uiverse-toggle-switch__input:checked + .uiverse-toggle-switch__slider:before {
+  transform: translateX(1.5em);
+  outline-color: #181818;
+}
+
+.uiverse-toggle-switch__input:focus-visible + .uiverse-toggle-switch__slider {
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.5);
+}

@@ -1,0 +1,72 @@
+/* From Uiverse.io by mrpumps31232 - https://uiverse.io/mrpumps31232/strange-dragonfly-94 */
+/* MIT License, Copyright (c) mrpumps31232 */
+
+.uiverse-loading-wave {
+  width: 120px;
+  height: 56px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.uiverse-loading-wave--sm {
+  width: 84px;
+  height: 40px;
+}
+
+.uiverse-loading-wave__bar {
+  width: 12px;
+  height: 10px;
+  margin: 0 4px;
+  background-color: #3498db;
+  border-radius: 5px;
+  animation: uiverse-loading-wave-animation 1s ease-in-out infinite;
+}
+
+.uiverse-loading-wave--sm .uiverse-loading-wave__bar {
+  width: 8px;
+  height: 8px;
+  margin: 0 3px;
+  border-radius: 4px;
+  animation-name: uiverse-loading-wave-animation-sm;
+}
+
+.uiverse-loading-wave__bar:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.uiverse-loading-wave__bar:nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+.uiverse-loading-wave__bar:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+@keyframes uiverse-loading-wave-animation {
+  0% {
+    height: 10px;
+  }
+
+  50% {
+    height: 46px;
+  }
+
+  100% {
+    height: 10px;
+  }
+}
+
+@keyframes uiverse-loading-wave-animation-sm {
+  0% {
+    height: 8px;
+  }
+
+  50% {
+    height: 32px;
+  }
+
+  100% {
+    height: 8px;
+  }
+}

@@ -1,6 +1,8 @@
 import { useMentalHealth } from "../context/MentalHealthContext";
 import { calculateMentalLevel } from "../utils/mentalHealthRule";
 import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
+import { getMoodLabel } from "../utils/moodLabel";
 
 import {
   Card,
@@ -12,6 +14,7 @@ import {
 export default function MentalHealthSummaryCard() {
 
   const { darkMode } = useTheme();
+  const { t } = useLanguage();
 
   const {
     latestMentalRecord,
@@ -23,7 +26,7 @@ export default function MentalHealthSummaryCard() {
       <Card>
         <SectionTitle
           title="Mental Health Summary"
-          subtitle="ผลการประเมินสุขภาพจิต"
+          subtitle="Mental health assessment results"
         />
 
         <p
@@ -44,7 +47,7 @@ export default function MentalHealthSummaryCard() {
       <Card>
         <SectionTitle
           title="Mental Health Summary"
-          subtitle="ผลการประเมินสุขภาพจิต"
+          subtitle="Mental health assessment results"
         />
 
         <p
@@ -53,7 +56,7 @@ export default function MentalHealthSummaryCard() {
             : "text-slate-500"
             }`}
         >
-          ยังไม่มีข้อมูลประเมินสุขภาพจิต
+          No mental health assessment data available yet.
         </p>
       </Card>
     );
@@ -153,7 +156,7 @@ export default function MentalHealthSummaryCard() {
           </p>
 
           <p className="text-2xl font-bold">
-            {latestMentalRecord.mood}
+            {getMoodLabel(latestMentalRecord.mood, t)}
           </p>
         </div>
 
@@ -162,7 +165,7 @@ export default function MentalHealthSummaryCard() {
 
       <div className={`mt-5 rounded-xl p-4 ${boxClass}`}>
         <p className="font-medium">
-          คำแนะนำ
+          Recommendations
         </p>
 
         <p

@@ -5,11 +5,12 @@ const {
 } = require("../controllers/authController");
 
 const { protect } = require("../middleware/authMiddleware");
+const { loginLimiter } = require("../middleware/rateLimitMiddleware");
 
 const router = express.Router();
 
 router.post("/register", register);
-router.post("/login", login);
+router.post("/login", loginLimiter, login);
 
 router.get("/me", protect, (req, res) => {
   res.status(200).json({

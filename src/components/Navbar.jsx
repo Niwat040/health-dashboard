@@ -1,41 +1,14 @@
-import {
-  Menu,
-  Bell,
-  LogOut,
-  UserCircle
-} from "lucide-react";
+import { Menu } from "lucide-react";
 
-import {
-  Sun,
-  Moon
-} from "lucide-react";
+import { ThemeSwitch } from "./ui";
 
 import { useTheme } from "../context/ThemeContext";
-
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
-
-
+import { useLanguage } from "../context/LanguageContext";
+import { focusRing } from "../design/designTokens";
 
 export default function Navbar({ onMenuClick }) {
-
-
-  const { user, logout } = useAuth();
-
-  const navigate = useNavigate();
-
-  const { darkMode, toggleTheme } = useTheme();
-
-
-
-
-  const handleLogout = () => {
-
-    logout();
-
-    navigate("/login");
-
-  };
+  const { darkMode } = useTheme();
+  const { language, changeLanguage, t } = useLanguage();
 
 
 
@@ -139,127 +112,42 @@ export default function Navbar({ onMenuClick }) {
 
 
 
-        {/* Notification */}
+        {/* Language Switcher (TH / EN) */}
 
-        <button
-
-          onClick={toggleTheme}
-
-          className={`
-    p-2
-    rounded-full
-    transition
-
-    ${darkMode
-              ?
-              "hover:bg-zinc-700"
-              :
-              "hover:bg-slate-100"
-            }
-
-  `}
-
+        <div
+          className={`flex overflow-hidden rounded-xl border ${
+            darkMode ? "border-zinc-700" : "border-slate-200"
+          }`}
+          role="group"
+          aria-label={t("auth.switchLanguage")}
         >
-
-          {
-            darkMode
-              ?
-              <Sun size={22} />
-              :
-              <Moon size={22} />
-          }
-
-        </button>
-
-
-
-
-
-
-
-        {/* User */}
-
-
-        <div className="
-          hidden
-          md:flex
-          items-center
-          gap-3
-        ">
-
-
-          <UserCircle
-            size={40}
-            className="text-blue-600"
-          />
-
-
-          <div>
-
-
-            <p className={`text-xs ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
-
-              Welcome
-
-            </p>
-
-
-
-            <p className="font-bold text-sm">
-
-              {user?.email}
-
-            </p>
-
-
-          </div>
-
-
+          {[
+            { code: "th", label: "TH" },
+            { code: "en", label: "EN" }
+          ].map((option) => (
+            <button
+              key={option.code}
+              type="button"
+              onClick={() => changeLanguage(option.code)}
+              aria-pressed={language === option.code}
+              className={`h-8 w-9 text-xs font-semibold transition-colors ${focusRing(
+                darkMode
+              )} ${
+                language === option.code
+                  ? "bg-blue-600 text-white"
+                  : darkMode
+                    ? "text-slate-300 hover:bg-zinc-800"
+                    : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
 
+        {/* Theme Switch */}
 
-
-
-
-
-
-
-        {/* Logout */}
-
-
-        <button
-
-          onClick={handleLogout}
-
-          className="
-            flex
-            items-center
-            gap-2
-            bg-red-500
-            hover:bg-red-600
-            text-white
-            px-3
-            py-2
-            rounded-lg
-            transition
-          "
-
-        >
-
-          <LogOut size={18} />
-
-
-          <span className="hidden md:block">
-
-            Logout
-
-          </span>
-
-
-        </button>
-
-
-
+        <ThemeSwitch size="sm" ariaLabel={t("auth.switchTheme")} />
 
       </div>
 

@@ -26,4 +26,13 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Local backup files (not part of the project)
+*.bak
+*.backup
 backend/dns-test.js
+
+Videos.lnk
+reference/
+.agents/
+skills-lock.json

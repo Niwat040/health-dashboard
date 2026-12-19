@@ -29,7 +29,7 @@ export default function AIAssistant() {
   const [chat, setChat] = useState([
     {
       role: "ai",
-      text: "สวัสดีครับ ผมคือ AI Health Assistant สามารถช่วยวิเคราะห์ข้อมูลสุขภาพของคุณได้"
+      text: "Hello! I'm your AI Health Assistant. I can help analyze your health data."
     }
   ]);
 
@@ -47,7 +47,7 @@ export default function AIAssistant() {
         </h1>
 
         <Card>
-          ยังไม่มีข้อมูลสุขภาพ กรุณาเพิ่มข้อมูลก่อนใช้งาน AI Assistant
+          No health data available. Please add health data before using the AI Assistant.
         </Card>
 
       </div>
@@ -72,36 +72,50 @@ export default function AIAssistant() {
 
   const analysis = [];
 
+  const hasValidBMI =
+    latest.bmi !== null &&
+    latest.bmi !== undefined &&
+    latest.bmi !== "" &&
+    Number.isFinite(Number(latest.bmi)) &&
+    Number(latest.bmi) > 0;
 
-  if (latest.bmi >= 25) {
-    analysis.push(
-      "BMI สูงกว่าปกติ ควรควบคุมอาหารและออกกำลังกาย"
-    );
+  if (hasValidBMI) {
+    if (Number(latest.bmi) >= 25) {
+      analysis.push(
+        "BMI is 25 or higher. Consider your diet, physical activity, and other health factors."
+      );
+    } else if (Number(latest.bmi) < 18.5) {
+      analysis.push(
+        "BMI is below 18.5. Consider possible underweight status alongside other health information."
+      );
+    } else {
+      analysis.push(
+        "BMI is between 18.5 and below 25. Consider other health information and risk factors as well."
+      );
+    }
   } else {
     analysis.push(
-      "BMI อยู่ในเกณฑ์ปกติ"
+      "There is not enough valid BMI data to provide recommendations."
     );
   }
 
-
-  if (Number(latest.bloodPressure) >= 140) {
+  if (physicalStatus.bloodPressure?.available) {
     analysis.push(
-      "ความดันโลหิตสูง ควรติดตามอย่างใกล้ชิด"
+      `Blood pressure assessment: ${physicalStatus.bloodPressure.label} — ${physicalStatus.bloodPressure.description}`
     );
   } else {
     analysis.push(
-      "ความดันโลหิตอยู่ในระดับปกติ"
+      `Blood glucose assessment: ${physicalStatus.fbs.label} — ${physicalStatus.fbs.description}`
     );
   }
 
-
-  if (latest.bloodSugar >= 126) {
+  if (physicalStatus.fbs?.available) {
     analysis.push(
-      "ระดับน้ำตาลสูง ควรปรึกษาแพทย์"
+      `Blood glucose assessment: ${physicalStatus.fbs.label} — ${physicalStatus.fbs.description}`
     );
   } else {
     analysis.push(
-      "ระดับน้ำตาลอยู่ในระดับปกติ"
+      "Blood glucose cannot yet be assessed using the FBS criteria. Confirm the test type and required data first."
     );
   }
 
@@ -177,7 +191,7 @@ export default function AIAssistant() {
 
       <SectionTitle
         title="AI Health Assistant"
-        subtitle="วิเคราะห์สุขภาพด้วย AI Assistant"
+        subtitle="Analyze your health with AI assistance"
       />
 
 
@@ -192,27 +206,12 @@ export default function AIAssistant() {
 
           <Badge
             className={
-              physicalStatus.color === "green"
-                ? darkMode
-                  ? "bg-green-900 text-green-300"
-                  : "bg-green-100 text-green-700"
-
-                : physicalStatus.color === "yellow"
-                  ? darkMode
-                    ? "bg-yellow-900 text-yellow-300"
-                    : "bg-yellow-100 text-yellow-700"
-
-                  : physicalStatus.color === "orange"
-                    ? darkMode
-                      ? "bg-orange-900 text-orange-300"
-                      : "bg-orange-100 text-orange-700"
-
-                    : darkMode
-                      ? "bg-red-900 text-red-300"
-                      : "bg-red-100 text-red-700"
+              darkMode
+                ? "bg-zinc-800 text-zinc-200"
+                : "bg-slate-100 text-slate-700"
             }
           >
-            {physicalStatus.label}
+            {`Glucose: ${physicalStatus.fbs?.label || "Not assessed"} | Blood pressure: ${physicalStatus.bloodPressure?.label || "Not assessed"}`}
           </Badge>
 
         </div>
@@ -341,7 +340,7 @@ export default function AIAssistant() {
 
             onChange={(e) => setMessage(e.target.value)}
 
-            placeholder="ถามเกี่ยวกับสุขภาพ..."
+            placeholder="Ask about your health..."
 
             className="flex-1"
 

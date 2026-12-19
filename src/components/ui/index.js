@@ -6,3 +6,6 @@ export { default as SectionTitle } from "./SectionTitle";
 export { default as StatCard } from "./StatCard";
 export { default as Loading } from "./Loading";
 export { default as EmptyState } from "./EmptyState";
+export { default as ConfirmModal } from "./ConfirmModal";
+export { default as ThemeSwitch } from "./ThemeSwitch";
+export { default as ToggleSwitch } from "./ToggleSwitch";

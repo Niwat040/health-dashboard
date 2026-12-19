@@ -2,8 +2,12 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState
+  useState,
+  useCallback,
+  useRef
 } from "react";
+
+import { useAuth } from "./AuthContext";
 
 import {
   getMedications,
@@ -15,86 +19,100 @@ import {
 const MedicationContext = createContext();
 
 export function MedicationProvider({ children }) {
+  const { token } = useAuth();
 
   const [medications, setMedications] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const requestIdRef = useRef(0);
 
-  const fetchMedications = async () => {
+  const fetchMedications = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+
+    if (!token) {
+      setMedications([]);
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
 
       const data = await getMedications();
 
-      setMedications(data);
+      if (requestId !== requestIdRef.current) return;
 
+      setMedications(Array.isArray(data) ? data : []);
     } catch (error) {
-      console.error("Failed to fetch medications:", error);
+      if (requestId === requestIdRef.current) {
+        setMedications([]);
+        console.error("Failed to fetch medications:", error);
+      }
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
     }
-  };
-
+  }, [token]);
 
   useEffect(() => {
-    fetchMedications();
-  }, []);
+    requestIdRef.current += 1;
+    setMedications([]);
 
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    fetchMedications();
+
+    return () => {
+      requestIdRef.current += 1;
+    };
+  }, [token, fetchMedications]);
 
   const addMedication = async (data) => {
-    try {
-      const newMedication = await createMedication(data);
-
-      setMedications(prev => [
-        ...prev,
-        newMedication
-      ]);
-
-      return newMedication;
-
-    } catch (error) {
-      console.error("Failed to add medication:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to add a medication.");
     }
-  };
 
+    const newMedication = await createMedication(data);
+
+    setMedications((prev) => [...prev, newMedication]);
+
+    return newMedication;
+  };
 
   const deleteMedication = async (id) => {
-    try {
-      await deleteMedicationAPI(id);
-
-      setMedications(prev =>
-        prev.filter(item => item._id !== id)
-      );
-
-    } catch (error) {
-      console.error("Failed to delete medication:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to delete a medication.");
     }
-  };
 
+    await deleteMedicationAPI(id);
+
+    setMedications((prev) =>
+      prev.filter((item) => item._id !== id)
+    );
+  };
 
   const updateMedication = async (id, updatedData) => {
-    try {
-      const updatedMedication =
-        await updateMedicationAPI(id, updatedData);
-
-      setMedications(prev =>
-        prev.map(item =>
-          item._id === id
-            ? updatedMedication
-            : item
-        )
-      );
-
-      return updatedMedication;
-
-    } catch (error) {
-      console.error("Failed to update medication:", error);
-      throw error;
+    if (!token) {
+      throw new Error("Please log in to update a medication.");
     }
-  };
 
+    const updatedMedication = await updateMedicationAPI(
+      id,
+      updatedData
+    );
+
+    setMedications((prev) =>
+      prev.map((item) =>
+        item._id === id ? updatedMedication : item
+      )
+    );
+
+    return updatedMedication;
+  };
 
   return (
     <MedicationContext.Provider
@@ -111,7 +129,6 @@ export function MedicationProvider({ children }) {
     </MedicationContext.Provider>
   );
 }
-
 
 export function useMedication() {
   return useContext(MedicationContext);

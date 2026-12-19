@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useAppointment } from "../context/AppointmentContext";
 import { useTheme } from "../context/ThemeContext";
+
 
 import {
   SectionTitle,
@@ -8,7 +9,8 @@ import {
   Button,
   Input,
   Badge,
-  EmptyState
+  EmptyState,
+  ConfirmModal
 } from "../components/ui";
 
 
@@ -40,6 +42,31 @@ export default function Appointments() {
   });
 
   const [editingId, setEditingId] = useState(null);
+
+
+  const [appointmentToDelete, setAppointmentToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const closeDeleteModal = useCallback(() => {
+    if (deleting) return;
+    setAppointmentToDelete(null);
+  }, [deleting]);
+
+  const handleConfirmDelete = async () => {
+    if (!appointmentToDelete || deleting) return;
+
+    setDeleting(true);
+
+    try {
+      await deleteAppointment(appointmentToDelete._id);
+      setAppointmentToDelete(null);
+    } catch (error) {
+      console.error("Delete appointment error:", error);
+      window.alert("Failed to delete the appointment. Please try again.");
+    } finally {
+      setDeleting(false);
+    }
+  };
 
 
   const handleChange = (e) => {
@@ -312,7 +339,7 @@ export default function Appointments() {
 
                         <Button
                           className="bg-red-500 hover:bg-red-600"
-                          onClick={() => deleteAppointment(item._id)}
+                          onClick={() => setAppointmentToDelete(item)}
                         >
                           Delete
                         </Button>
@@ -327,9 +354,17 @@ export default function Appointments() {
           </div>
         )}
       </Card>
-
-
-
+      <ConfirmModal
+        isOpen={Boolean(appointmentToDelete)}
+        title="Delete Appointment?"
+        message="Are you sure you want to delete this appointment? This action cannot be undone."
+        confirmText="Delete Appointment"
+        cancelText="Cancel"
+        danger
+        loading={deleting}
+        onConfirm={handleConfirmDelete}
+        onCancel={closeDeleteModal}
+      />
     </div>
 
   );

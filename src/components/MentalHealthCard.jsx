@@ -1,6 +1,8 @@
 import { useMentalHealth } from "../context/MentalHealthContext";
 import { calculateMentalLevel } from "../utils/mentalHealthRule";
 import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
+import { getMoodLabel } from "../utils/moodLabel";
 
 import {
   Card,
@@ -12,6 +14,7 @@ import {
 export default function MentalHealthCard() {
 
   const { darkMode } = useTheme();
+  const { t } = useLanguage();
 
   const {
     latestMentalRecord,
@@ -30,8 +33,8 @@ export default function MentalHealthCard() {
 
         <p
           className={`mt-3 ${darkMode
-              ? "text-slate-400"
-              : "text-slate-500"
+            ? "text-slate-400"
+            : "text-slate-500"
             }`}
         >
           Loading...
@@ -63,7 +66,7 @@ export default function MentalHealthCard() {
             }
          `}
         >
-          ยังไม่มีข้อมูลประเมินสุขภาพจิต
+          No mental health assessment data available.
         </p>
 
 
@@ -271,7 +274,7 @@ export default function MentalHealthCard() {
           </span>
 
           <b>
-            {latestMentalRecord.mood}
+            {getMoodLabel(latestMentalRecord.mood, t)}
           </b>
 
         </div>

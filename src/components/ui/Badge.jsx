@@ -2,10 +2,13 @@ import { useTheme } from "../../context/ThemeContext";
 
 export default function Badge({
   children,
-  className = ""
+  className = "",
 }) {
-
   const { darkMode } = useTheme();
+
+  const defaultStyle = darkMode
+    ? "bg-zinc-700 text-zinc-100"
+    : "bg-slate-100 text-slate-700";
 
   return (
     <span
@@ -18,13 +21,7 @@ export default function Badge({
         text-sm
         font-medium
         transition-colors
-
-        ${
-          darkMode
-            ? "bg-zinc-700 text-zinc-100"
-            : "bg-slate-100 text-slate-700"
-        }
-
+        ${defaultStyle}
         ${className}
       `}
     >

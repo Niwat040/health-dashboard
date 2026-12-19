@@ -2,37 +2,39 @@ import axios from "axios";
 
 const API_URL = "http://localhost:5000/api/mental-health";
 
+const getAuthConfig = () => {
+  const token = localStorage.getItem("token");
 
-// GET
+  return {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  };
+};
+
 export const getMentalHealthRecords = async () => {
-  const response = await axios.get(API_URL);
+  const response = await axios.get(API_URL, getAuthConfig());
   return response.data;
 };
 
-
-// POST
 export const addMentalHealthRecord = async (data) => {
-  const response = await axios.post(API_URL, data);
+  const response = await axios.post(API_URL, data, getAuthConfig());
   return response.data;
 };
 
-
-// PUT
 export const updateMentalHealthRecord = async (id, data) => {
   const response = await axios.put(
     `${API_URL}/${id}`,
-    data
+    data,
+    getAuthConfig()
   );
-
   return response.data;
 };
 
-
-// DELETE
 export const deleteMentalHealthRecord = async (id) => {
   const response = await axios.delete(
-    `${API_URL}/${id}`
+    `${API_URL}/${id}`,
+    getAuthConfig()
   );
-
   return response.data;
 };

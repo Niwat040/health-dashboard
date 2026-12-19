@@ -7,6 +7,7 @@ import RiskFactorCard from "../components/RiskFactorCard";
 import RecommendationCard from "../components/RecommendationCard";
 import { calculateTrafficColor } from "../utils/pingpongRule";
 import { Badge } from "../components/ui";
+import { useLanguage } from "../context/LanguageContext";
 
 import {
   Weight,
@@ -32,19 +33,21 @@ export default function Dashboard() {
 
   const { records, loading } = useHealth();
 
+  const { t } = useLanguage();
+
 
   const latest = records[records.length - 1];
-  
+
 
   if (loading) {
     return (
       <div className="space-y-6">
         <h1 className="text-3xl font-bold">
-          Health Dashboard
+          {t("dashboard.title")}
         </h1>
 
         <Card>
-          กำลังโหลดข้อมูลสุขภาพ...
+          {t("dashboard.loading")}
         </Card>
       </div>
     );
@@ -58,12 +61,12 @@ export default function Dashboard() {
       <div className="space-y-6">
 
         <h1 className="text-3xl font-bold">
-          Health Dashboard
+          {t("dashboard.title")}
         </h1>
 
 
         <Card className="mt-6">
-          ยังไม่มีข้อมูลสุขภาพ กรุณาเพิ่มข้อมูลก่อน
+          {t("dashboard.empty")}
         </Card>
 
 
@@ -74,37 +77,68 @@ export default function Dashboard() {
   }
 
 
-    const trafficStatus = calculateTrafficColor(latest);
+  const trafficStatus = calculateTrafficColor(latest);
 
+  // Health Score เป็นคะแนนแยกจากผลประเมินปิงปองจราจรชีวิต 7 สี
+  // ไม่ใช้ค่าความดันเดิมเพียงค่าเดียว และไม่สมมติว่าน้ำตาลเป็น FBS
   let score = 100;
 
-  if (latest.bmi >= 25) score -= 20;
-
-  if (Number(latest.bloodPressure) >= 140)
+  if (Number.isFinite(Number(latest.bmi)) && Number(latest.bmi) >= 25) {
     score -= 20;
+  }
 
-  if (latest.bloodSugar >= 126)
+  const hasConfirmedFBS =
+    latest.bloodSugarType === "FBS" &&
+    latest.bloodSugar !== null &&
+    latest.bloodSugar !== undefined &&
+    latest.bloodSugar !== "" &&
+    Number.isFinite(Number(latest.bloodSugar)) &&
+    Number(latest.bloodSugar) >= 0;
+
+  if (hasConfirmedFBS && Number(latest.bloodSugar) >= 126) {
     score -= 20;
+  }
 
-  if (latest.heartRate > 100)
+  const hasCompleteBloodPressure =
+    latest.systolicBP !== null &&
+    latest.systolicBP !== undefined &&
+    latest.systolicBP !== "" &&
+    latest.diastolicBP !== null &&
+    latest.diastolicBP !== undefined &&
+    latest.diastolicBP !== "" &&
+    Number.isFinite(Number(latest.systolicBP)) &&
+    Number.isFinite(Number(latest.diastolicBP)) &&
+    Number(latest.systolicBP) > 0 &&
+    Number(latest.diastolicBP) > 0;
+
+  if (
+    hasCompleteBloodPressure &&
+    (Number(latest.systolicBP) >= 140 ||
+      Number(latest.diastolicBP) >= 90)
+  ) {
+    score -= 20;
+  }
+
+  if (
+    latest.heartRate !== null &&
+    latest.heartRate !== undefined &&
+    latest.heartRate !== "" &&
+    Number.isFinite(Number(latest.heartRate)) &&
+    Number(latest.heartRate) > 100
+  ) {
     score -= 10;
+  }
 
-
+  score = Math.max(0, score);
 
   let status = "Excellent";
 
-
   if (score < 80) {
-
     status = "Need Attention";
-
   }
 
-
   if (score < 60) {
-
     status = "Risk";
-
   }
 
 
@@ -123,8 +157,8 @@ export default function Dashboard() {
       <div className="flex flex-col gap-1">
 
         <SectionTitle
-          title="Health Dashboard"
-          subtitle="Monitor your health status and daily progress"
+          title={t("dashboard.title")}
+          subtitle={t("dashboard.description")}
         />
 
       </div>
@@ -143,7 +177,7 @@ export default function Dashboard() {
 
 
         <SummaryCard
-          title="Weight"
+          title={t("dashboard.weight")}
           value={latest.weight}
           unit="kg"
           icon={<Weight />}
@@ -152,7 +186,7 @@ export default function Dashboard() {
 
 
         <SummaryCard
-          title="BMI"
+          title={t("dashboard.bmi")}
           value={latest.bmi}
           unit=""
           icon={<Activity />}
@@ -162,7 +196,7 @@ export default function Dashboard() {
 
 
         <SummaryCard
-          title="Blood Pressure"
+          title={t("dashboard.bloodPressure")}
           value={latest.bloodPressure}
           unit="mmHg"
           icon={<HeartPulse />}
@@ -172,7 +206,7 @@ export default function Dashboard() {
 
 
         <SummaryCard
-          title="Blood Sugar"
+          title={t("dashboard.bloodSugar")}
           value={latest.bloodSugar}
           unit="mg/dL"
           icon={<Droplets />}
@@ -205,7 +239,7 @@ export default function Dashboard() {
         text-xl
         font-bold
       ">
-              Health Score
+              {t("dashboard.healthScore")}
             </h2>
 
 
@@ -213,7 +247,7 @@ export default function Dashboard() {
         text-gray-500
         mt-1
       ">
-              Overall health performance
+              {t("dashboard.overallPerformance")}
             </p>
 
 
@@ -232,7 +266,11 @@ export default function Dashboard() {
       `}
           >
 
-            {status}
+            {score >= 80
+              ? t("dashboard.excellent")
+              : score >= 60
+                ? t("dashboard.needAttention")
+                : t("dashboard.risk")}
 
           </Badge>
 
@@ -255,7 +293,7 @@ export default function Dashboard() {
 
 
             <span className="text-gray-600">
-              Health Score
+              {t("dashboard.healthScore")}
             </span>
 
 
@@ -361,7 +399,7 @@ export default function Dashboard() {
 
 
         <SectionTitle
-          title="Latest Health Record"
+          title={t("dashboard.latestRecord")}
           className="mb-5"
         />
 
@@ -378,35 +416,35 @@ export default function Dashboard() {
 
 
           <StatCard
-            title="Date"
-            value={new Date(latest.date).toLocaleDateString("th-TH")}
+            title={t("dashboard.date")}
+            value={new Date(latest.date).toLocaleDateString("en-GB")}
             icon={<CalendarDays size={22} />}
           />
 
 
           <StatCard
-            title="Blood Sugar"
+            title={t("dashboard.bloodSugar")}
             value={`${latest.bloodSugar} mg/dL`}
             icon={<Droplets size={22} />}
           />
 
 
           <StatCard
-            title="BMI"
+            title={t("dashboard.bmi")}
             value={latest.bmi}
             icon={<Activity size={22} />}
           />
 
 
           <StatCard
-            title="Blood Pressure"
+            title={t("dashboard.bloodPressure")}
             value={latest.bloodPressure}
             icon={<HeartPulse size={22} />}
           />
 
 
           <StatCard
-            title="Heart Rate"
+            title={t("dashboard.heartRate")}
             value={latest.heartRate}
             icon={<HeartPulse size={22} />}
           />

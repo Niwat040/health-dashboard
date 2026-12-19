@@ -1,5 +1,7 @@
 import { useMentalHealth } from "../context/MentalHealthContext";
 import { useTheme } from "../context/ThemeContext";
+import { useLanguage } from "../context/LanguageContext";
+import { getMoodLabel } from "../utils/moodLabel";
 
 import {
     Card,
@@ -12,6 +14,7 @@ import {
 export default function MoodSummaryCard() {
 
     const { darkMode } = useTheme();
+    const { t } = useLanguage();
     const {
         mentalRecords,
         loading
@@ -77,7 +80,7 @@ export default function MoodSummaryCard() {
                     </p>
 
                     <p className="text-2xl font-bold mt-1">
-                        {latestMood}
+                        {getMoodLabel(latestMood, t)}
                     </p>
                 </div>
 
@@ -91,18 +94,26 @@ export default function MoodSummaryCard() {
                     <div
                         key={mood}
                         className={`
-                        flex
-                        justify-between
-                        rounded-xl
-                        p-3
-                        ${darkMode
+                flex
+                items-center
+                justify-between
+                w-full
+                min-h-14
+                gap-4
+                rounded-xl
+                p-3
+                ${darkMode
                                 ? "bg-zinc-800 text-white"
                                 : "bg-slate-50 text-zinc-900"
                             }`}
                     >
-                        <span>{mood}</span>
+                        <span className="min-w-0 flex-1 break-words">
+                            {getMoodLabel(mood, t)}
+                        </span>
 
-                        <b>{count} ครั้ง</b>
+                        <b className="shrink-0 whitespace-nowrap">
+                            {count} times
+                        </b>
                     </div>
                 ))}
             </div>

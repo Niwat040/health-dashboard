@@ -2,8 +2,12 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState
+  useState,
+  useCallback,
+  useRef
 } from "react";
+
+import { useAuth } from "./AuthContext";
 
 import {
   getMedicalHistories,
@@ -12,113 +16,114 @@ import {
   deleteMedicalHistory
 } from "../services/medicalHistoryService";
 
-
 const MedicalContext = createContext();
 
-
 export function MedicalProvider({ children }) {
+  const { token } = useAuth();
 
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const requestIdRef = useRef(0);
 
-  // Load Medical History
-  useEffect(() => {
+  const fetchHistory = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
 
-    const loadHistory = async () => {
+    if (!token) {
+      setHistory([]);
+      setLoading(false);
+      return;
+    }
 
-      try {
+    try {
+      setLoading(true);
 
-        const data = await getMedicalHistories();
+      const data = await getMedicalHistories();
 
-        setHistory(data);
+      if (requestId !== requestIdRef.current) return;
 
-      } catch (error) {
-
-        console.error(
-          "Failed to load medical history:",
-          error
-        );
-
-      } finally {
-
-        setLoading(false);
-
+      setHistory(Array.isArray(data) ? data : []);
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
+        setHistory([]);
+        console.error("Failed to load medical history:", error);
       }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [token]);
 
+  useEffect(() => {
+    requestIdRef.current += 1;
+    setHistory([]);
+
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    fetchHistory();
+
+    return () => {
+      requestIdRef.current += 1;
     };
+  }, [token, fetchHistory]);
 
-    loadHistory();
-
-  }, []);
-
-
-  // Add
   const addHistory = async (data) => {
+    if (!token) {
+      throw new Error("Please log in to add medical history.");
+    }
 
     const newHistory = await addMedicalHistory(data);
 
-    setHistory(prev => [
-      ...prev,
-      newHistory
-    ]);
+    setHistory((prev) => [...prev, newHistory]);
 
     return newHistory;
   };
 
-
-  // Update
   const updateHistory = async (id, updatedData) => {
+    if (!token) {
+      throw new Error("Please log in to update medical history.");
+    }
 
-    const updated = await updateMedicalHistory(
-      id,
-      updatedData
-    );
+    const updated = await updateMedicalHistory(id, updatedData);
 
-    setHistory(prev =>
-      prev.map(item =>
-        item._id === id
-          ? updated
-          : item
-      )
+    setHistory((prev) =>
+      prev.map((item) => item._id === id ? updated : item)
     );
 
     return updated;
   };
 
-
-  // Delete
   const deleteHistory = async (id) => {
+    if (!token) {
+      throw new Error("Please log in to delete medical history.");
+    }
 
     await deleteMedicalHistory(id);
 
-    setHistory(prev =>
-      prev.filter(item => item._id !== id)
+    setHistory((prev) =>
+      prev.filter((item) => item._id !== id)
     );
-
   };
 
-
   return (
-
     <MedicalContext.Provider
       value={{
         history,
         loading,
         addHistory,
         deleteHistory,
-        updateHistory
+        updateHistory,
+        fetchHistory
       }}
     >
-
       {children}
-
     </MedicalContext.Provider>
-
   );
-
 }
-
 
 export function useMedical() {
   return useContext(MedicalContext);

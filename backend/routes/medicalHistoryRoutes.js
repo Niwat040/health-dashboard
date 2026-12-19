@@ -7,14 +7,18 @@ const {
   deleteMedicalHistory
 } = require("../controllers/medicalHistoryController");
 
+const { protect } = require("../middleware/authMiddleware");
+const { requireRole } = require("../middleware/rbacMiddleware");
+const patientOnly = requireRole("user");
+
 const router = express.Router();
 
-router.get("/", getMedicalHistories);
+router.get("/", protect, patientOnly, getMedicalHistories);
 
-router.post("/", createMedicalHistory);
+router.post("/", protect, patientOnly, createMedicalHistory);
 
-router.put("/:id", updateMedicalHistory);
+router.put("/:id", protect, patientOnly, updateMedicalHistory);
 
-router.delete("/:id", deleteMedicalHistory);
+router.delete("/:id", protect, patientOnly, deleteMedicalHistory);
 
 module.exports = router;

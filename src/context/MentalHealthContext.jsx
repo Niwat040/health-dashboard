@@ -2,8 +2,12 @@ import {
   createContext,
   useContext,
   useEffect,
-  useState
+  useState,
+  useCallback,
+  useRef
 } from "react";
+
+import { useAuth } from "./AuthContext";
 
 import {
   getMentalHealthRecords,
@@ -12,99 +16,107 @@ import {
   deleteMentalHealthRecord
 } from "../services/mentalHealthService";
 
-
 const MentalHealthContext = createContext();
 
-
 export function MentalHealthProvider({ children }) {
+  const { token } = useAuth();
 
   const [mentalRecords, setMentalRecords] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const requestIdRef = useRef(0);
 
-  // โหลดข้อมูลจาก MongoDB
-  useEffect(() => {
+  const fetchMentalRecords = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
 
-    const loadMentalRecords = async () => {
+    if (!token) {
+      setMentalRecords([]);
+      setLoading(false);
+      return;
+    }
 
-      try {
+    try {
+      setLoading(true);
 
-        const data = await getMentalHealthRecords();
+      const data = await getMentalHealthRecords();
 
-        setMentalRecords(data);
+      if (requestId !== requestIdRef.current) return;
 
-      } catch (error) {
+      setMentalRecords(Array.isArray(data) ? data : []);
+    } catch (error) {
+      if (requestId === requestIdRef.current) {
+        setMentalRecords([]);
 
         console.error(
           "Failed to load mental health records:",
-          error
+          error.response?.data || error.message
         );
-
-      } finally {
-
-        setLoading(false);
-
       }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [token]);
 
+  useEffect(() => {
+    requestIdRef.current += 1;
+    setMentalRecords([]);
+
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+
+    fetchMentalRecords();
+
+    return () => {
+      requestIdRef.current += 1;
     };
+  }, [token, fetchMentalRecords]);
 
-    loadMentalRecords();
-
-  }, []);
-
-
-  // Add
   const addMentalRecord = async (data) => {
+    if (!token) {
+      throw new Error("Please log in to add a mental health record.");
+    }
 
     const newRecord = await addMentalHealthRecord(data);
 
-    setMentalRecords(prev => [
-      newRecord,
-      ...prev
-    ]);
+    setMentalRecords((prev) => [newRecord, ...prev]);
 
     return newRecord;
   };
 
-
-  // Update
   const updateMentalRecord = async (id, data) => {
+    if (!token) {
+      throw new Error("Please log in to update a mental health record.");
+    }
 
     const updated = await updateMentalHealthRecord(id, data);
 
-    setMentalRecords(prev =>
-      prev.map(item =>
-        item._id === id
-          ? updated
-          : item
-      )
+    setMentalRecords((prev) =>
+      prev.map((item) => item._id === id ? updated : item)
     );
 
     return updated;
   };
 
-
-  // Delete
   const deleteMentalRecord = async (id) => {
+    if (!token) {
+      throw new Error("Please log in to delete a mental health record.");
+    }
 
     await deleteMentalHealthRecord(id);
 
-    setMentalRecords(prev =>
-      prev.filter(item => item._id !== id)
+    setMentalRecords((prev) =>
+      prev.filter((item) => item._id !== id)
     );
-
   };
 
-
-  // ข้อมูลล่าสุด
   const latestMentalRecord =
-    mentalRecords.length > 0
-      ? mentalRecords[0]
-      : null;
-
+    mentalRecords.length > 0 ? mentalRecords[0] : null;
 
   return (
-
     <MentalHealthContext.Provider
       value={{
         mentalRecords,
@@ -112,18 +124,14 @@ export function MentalHealthProvider({ children }) {
         addMentalRecord,
         updateMentalRecord,
         deleteMentalRecord,
-        latestMentalRecord
+        latestMentalRecord,
+        fetchMentalRecords
       }}
     >
-
       {children}
-
     </MentalHealthContext.Provider>
-
   );
-
 }
-
 
 export function useMentalHealth() {
   return useContext(MentalHealthContext);

@@ -31,7 +31,7 @@ export default function HealthChart({ data }) {
 
       <Card>
 
-        ไม่มีข้อมูลสำหรับแสดงกราฟ
+        No data available to display the chart.
 
       </Card>
 
@@ -40,7 +40,7 @@ export default function HealthChart({ data }) {
   }
 
   const chartData = data.map((record) => ({
-    date: new Date(record.date).toLocaleDateString("th-TH"),
+    date: new Date(record.date).toLocaleDateString("en-GB"),
     weight: Number(record.weight)
   }));
 

@@ -4,14 +4,22 @@ const {
   getMentalHealthRecords,
   createMentalHealthRecord,
   updateMentalHealthRecord,
-  deleteMentalHealthRecord
+  deleteMentalHealthRecord,
 } = require("../controllers/mentalHealthController");
+
+const { protect } = require("../middleware/authMiddleware");
+const { requireRole } = require("../middleware/rbacMiddleware");
+const patientOnly = requireRole("user");
 
 const router = express.Router();
 
-router.get("/", getMentalHealthRecords);
-router.post("/", createMentalHealthRecord);
-router.put("/:id", updateMentalHealthRecord);
-router.delete("/:id", deleteMentalHealthRecord);
+// ทุก API ต้องผ่าน protect (JWT) + patientOnly (RBAC) ก่อน
+router.route("/")
+  .get(protect, patientOnly, getMentalHealthRecords)
+  .post(protect, patientOnly, createMentalHealthRecord);
+
+router.route("/:id")
+  .put(protect, patientOnly, updateMentalHealthRecord)
+  .delete(protect, patientOnly, deleteMentalHealthRecord);
 
 module.exports = router;
