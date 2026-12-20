@@ -3,7 +3,7 @@
 // ทุก token จึงเป็นฟังก์ชัน/ค่าคงที่ที่คืนชุด Tailwind class ให้ตรงกับธีมปัจจุบัน
 
 export const radii = {
-  card: "rounded-2xl",
+  card: "rounded-3xl",
   control: "rounded-xl",
   pill: "rounded-full"
 };
@@ -17,17 +17,17 @@ export const layout = {
 
 export const surface = (darkMode) =>
   darkMode
-    ? "border-zinc-700/80 bg-[#18181b] text-white"
-    : "border-slate-200 bg-white text-slate-900";
+    ? "border-white/[0.08] bg-[#111827] text-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
+    : "border-slate-200/60 bg-white text-slate-900 shadow-[0_4px_24px_rgba(15,23,42,0.04)]";
 
 export const surfaceMuted = (darkMode) =>
-  darkMode ? "bg-zinc-900/60" : "bg-slate-50";
+  darkMode ? "bg-slate-800/50" : "bg-slate-50";
 
 export const border = (darkMode) =>
-  darkMode ? "border-zinc-700" : "border-slate-200";
+  darkMode ? "border-white/[0.08]" : "border-slate-200";
 
 export const text = {
-  primary: (darkMode) => (darkMode ? "text-white" : "text-slate-900"),
+  primary: (darkMode) => (darkMode ? "text-slate-100" : "text-slate-900"),
   muted: (darkMode) => (darkMode ? "text-slate-400" : "text-slate-500"),
   subtle: (darkMode) => (darkMode ? "text-slate-400" : "text-slate-500")
 };
@@ -50,19 +50,19 @@ export const sectionLabel = (darkMode) =>
   }`;
 
 export const divider = (darkMode) =>
-  darkMode ? "border-zinc-800" : "border-slate-100";
+  darkMode ? "border-white/[0.08]" : "border-slate-100";
 
 export const ghostButton = (darkMode) =>
   `inline-flex items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
     darkMode
-      ? "border-zinc-700 text-slate-300 hover:bg-zinc-800"
+      ? "border-white/[0.1] text-slate-300 hover:bg-slate-800"
       : "border-slate-300 text-slate-700 hover:bg-slate-100"
   }`;
 
 export const field = (darkMode) =>
   `w-full rounded-xl border px-3 py-2 text-sm outline-none transition-colors focus:ring-2 ${
     darkMode
-      ? "border-zinc-600 bg-zinc-900 text-white placeholder:text-slate-400 focus:ring-blue-500"
+      ? "border-white/[0.1] bg-slate-900/80 text-slate-100 placeholder:text-slate-500 focus:ring-blue-500"
       : "border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 focus:ring-blue-500"
   }`;
 
@@ -95,7 +95,9 @@ export const nav = {
 
 export const iconTile = (darkMode, size = "h-11 w-11") =>
   `${size} flex shrink-0 items-center justify-center rounded-xl ${
-    darkMode ? "bg-zinc-800 text-blue-300" : "bg-blue-50 text-blue-600"
+    darkMode
+      ? "bg-blue-500/15 text-blue-400 ring-1 ring-blue-500/20"
+      : "bg-blue-50 text-blue-600"
   }`;
 
 // ===== โทเคนสำหรับโครงสร้าง Dashboard รอบใหม่ (เพิ่มใหม่ ไม่ลบของเดิม) =====
@@ -120,13 +122,13 @@ export const panel = (darkMode) =>
 // ตัวห่อ sidebar แพทย์ (rail + panel)
 export const doctorShell = (darkMode) =>
   `flex h-full shrink-0 border-r transition-colors ${
-    darkMode ? "border-zinc-800 bg-[#18181b]" : "border-slate-200 bg-white"
+    darkMode ? "border-white/[0.08] bg-[#111827]" : "border-slate-200 bg-white"
   }`;
 
 // แถบไอคอนด้านซ้าย
 export const doctorRail = (darkMode) =>
   `hidden w-16 shrink-0 flex-col items-center gap-1 border-r py-3 md:flex ${
-    darkMode ? "border-zinc-800 bg-zinc-900/40" : "border-slate-200 bg-slate-50"
+    darkMode ? "border-white/[0.08] bg-slate-900/60" : "border-slate-200 bg-slate-50"
   }`;
 
 // แผงเมนูหลัก

@@ -1,5 +1,6 @@
 import { useTheme } from "../context/ThemeContext";
-import { Card, SectionTitle } from "./ui";
+import { useLanguage } from "../context/LanguageContext";
+import { radii, sectionTitle, surface, text } from "../design/designTokens";
 
 const COLOR_CONFIG = {
   white: {
@@ -116,11 +117,13 @@ function getColorConfig(color, darkMode) {
   };
 }
 
-function AssessmentSection({ title, status, darkMode }) {
+function AssessmentSection({ title, status, darkMode, isEn }) {
   const safeStatus = status || {
     color: "unknown",
     label: "Not Assessed",
-    description: "Insufficient data for assessment.",
+    description: isEn
+      ? "Insufficient data for assessment."
+      : "ข้อมูลไม่เพียงพอสำหรับการประเมิน",
     available: false,
   };
 
@@ -128,23 +131,24 @@ function AssessmentSection({ title, status, darkMode }) {
 
   return (
     <section
-      className="rounded-xl border p-4"
+      className="flex flex-col rounded-2xl border p-4"
       style={{
-        backgroundColor: darkMode ? "#18181B" : "#FFFFFF",
-        borderColor: darkMode ? "#3F3F46" : "#E2E8F0",
+        backgroundColor: darkMode ? "#172033" : "#FFFFFF",
+        borderColor: darkMode ? "rgba(255,255,255,0.08)" : "#E2E8F0",
       }}
     >
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <h3
-          className={`font-semibold ${
+          className={`min-w-0 truncate text-sm font-semibold ${
             darkMode ? "text-zinc-100" : "text-slate-800"
           }`}
+          title={title}
         >
           {title}
         </h3>
 
         <span
-          className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold"
           style={{
             backgroundColor: config.background,
             color: config.text,
@@ -152,7 +156,7 @@ function AssessmentSection({ title, status, darkMode }) {
           }}
         >
           <span
-            className="inline-block h-3 w-3 rounded-full border"
+            className="inline-block h-2.5 w-2.5 rounded-full border"
             style={{
               backgroundColor:
                 safeStatus.color === "unknown"
@@ -193,7 +197,7 @@ function AssessmentSection({ title, status, darkMode }) {
             darkMode ? "text-zinc-400" : "text-slate-500"
           }`}
         >
-          Recorded value: {safeStatus.value} mg/dL
+          {isEn ? "Recorded value:" : "ค่าที่บันทึก:"} {safeStatus.value} mg/dL
         </p>
       )}
 
@@ -204,8 +208,9 @@ function AssessmentSection({ title, status, darkMode }) {
               darkMode ? "text-zinc-400" : "text-slate-500"
             }`}
           >
-            Systolic Blood Pressure (SBP): {safeStatus.systolic} mmHg ·
-            Diastolic Blood Pressure (DBP): {safeStatus.diastolic} mmHg
+            {isEn
+              ? `Systolic (SBP): ${safeStatus.systolic} mmHg · Diastolic (DBP): ${safeStatus.diastolic} mmHg`
+              : `ความดันตัวบน (SBP): ${safeStatus.systolic} mmHg · ตัวล่าง (DBP): ${safeStatus.diastolic} mmHg`}
           </p>
         )}
 
@@ -215,49 +220,79 @@ function AssessmentSection({ title, status, darkMode }) {
             darkMode ? "text-zinc-400" : "text-slate-500"
           }`}
         >
-          Please record or confirm the required data before assessment.
+          {isEn
+            ? "Please record or confirm the required data before assessment."
+            : "กรุณาบันทึกหรือยืนยันข้อมูลที่จำเป็นก่อนการประเมิน"}
         </p>
       )}
     </section>
   );
 }
 
-export default function TrafficColorCard({ data }) {
+export default function TrafficColorCard({ data, assessedDate }) {
   const { darkMode } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const fbsStatus = data?.fbs;
   const bloodPressureStatus = data?.bloodPressure;
 
-  return (
-    <Card
-      className={`border-l-4 ${
-        darkMode ? "border-zinc-600" : "border-slate-300"
-      }`}
-    >
-      <SectionTitle title="Health Assessment: 7-Color Pingpong Traffic Light System" />
+  const formattedDate = assessedDate
+    ? (() => {
+        const d = new Date(assessedDate);
+        return Number.isNaN(d.getTime())
+          ? null
+          : d.toLocaleDateString(isEn ? "en-GB" : "th-TH", {
+              day: "numeric",
+              month: "short",
+              year: "numeric"
+            });
+      })()
+    : null;
 
-      <p
-        className={`mt-2 text-sm leading-6 ${
-          darkMode ? "text-zinc-400" : "text-slate-500"
-        }`}
-      >
-        Blood glucose and blood pressure are assessed separately. The colors
-        support health monitoring and do not constitute a medical diagnosis.
+  return (
+    <section
+      aria-label={
+        isEn
+          ? "7-Color Pingpong Traffic Light System"
+          : "ผลประเมินสุขภาพ ปิงปองจราจรชีวิต 7 สี"
+      }
+      className={`border p-5 sm:p-6 ${radii.card} ${surface(darkMode)}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className={sectionTitle(darkMode)}>
+          {isEn
+            ? "Health Assessment: 7-Color Pingpong Traffic Light System"
+            : "ผลประเมินสุขภาพ: ปิงปองจราจรชีวิต 7 สี"}
+        </h2>
+        {formattedDate && (
+          <span className={`text-xs font-medium ${text.muted(darkMode)}`}>
+            {isEn ? "Assessed:" : "วันที่ประเมิน:"} {formattedDate}
+          </span>
+        )}
+      </div>
+
+      <p className={`mt-1.5 text-xs leading-5 ${text.muted(darkMode)}`}>
+        {isEn
+          ? "Blood glucose and blood pressure are assessed separately. The colors support health monitoring and do not constitute a medical diagnosis."
+          : "ประเมินค่าน้ำตาลในเลือดและความดันโลหิตแยกจากกัน สีที่ใช้เป็นเพียงเกณฑ์ช่วยติดตามสุขภาพ ไม่ใช่การวินิจฉัยโรค"}
       </p>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AssessmentSection
-          title="Fasting Blood Sugar (FBS)"
+          title={isEn ? "Fasting Blood Sugar (FBS)" : "น้ำตาลในเลือด (FBS)"}
           status={fbsStatus}
           darkMode={darkMode}
+          isEn={isEn}
         />
 
         <AssessmentSection
-          title="Blood Pressure"
+          title={isEn ? "Blood Pressure" : "ความดันโลหิต (BP)"}
           status={bloodPressureStatus}
           darkMode={darkMode}
+          isEn={isEn}
         />
       </div>
-    </Card>
+    </section>
   );
 }

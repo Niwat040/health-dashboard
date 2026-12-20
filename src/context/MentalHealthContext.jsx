@@ -23,6 +23,7 @@ export function MentalHealthProvider({ children }) {
 
   const [mentalRecords, setMentalRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const requestIdRef = useRef(0);
 
@@ -31,25 +32,28 @@ export function MentalHealthProvider({ children }) {
 
     if (!token) {
       setMentalRecords([]);
+      setError(null);
       setLoading(false);
       return;
     }
 
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getMentalHealthRecords();
 
       if (requestId !== requestIdRef.current) return;
 
       setMentalRecords(Array.isArray(data) ? data : []);
-    } catch (error) {
+    } catch (err) {
       if (requestId === requestIdRef.current) {
         setMentalRecords([]);
+        setError(err.response?.data?.message || "ไม่สามารถโหลดข้อมูลสุขภาพจิตได้");
 
         console.error(
           "Failed to load mental health records:",
-          error.response?.data || error.message
+          err.response?.data || err.message
         );
       }
     } finally {
@@ -121,6 +125,7 @@ export function MentalHealthProvider({ children }) {
       value={{
         mentalRecords,
         loading,
+        error,
         addMentalRecord,
         updateMentalRecord,
         deleteMentalRecord,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
   Activity,
   CalendarClock,
@@ -39,13 +39,24 @@ const TABS = [
 
 export default function PatientDetail() {
   const { patientId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { darkMode } = useTheme();
+
+  const validTabValues = TABS.map((item) => item.value);
+  const initialTab = validTabValues.includes(searchParams.get("tab"))
+    ? searchParams.get("tab")
+    : "overview";
 
   const [patients, setPatients] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState("overview");
+  const [tab, setTab] = useState(initialTab);
   const [reloadKey, setReloadKey] = useState(0);
+
+  const handleTabChange = (nextTab) => {
+    setTab(nextTab);
+    setSearchParams({ tab: nextTab }, { replace: true });
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -188,7 +199,7 @@ export default function PatientDetail() {
             id={`tab-${item.value}`}
             aria-selected={tab === item.value}
             aria-controls={`panel-${item.value}`}
-            onClick={() => setTab(item.value)}
+            onClick={() => handleTabChange(item.value)}
             className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${focusRing(
               darkMode
             )} ${

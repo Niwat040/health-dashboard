@@ -8,9 +8,6 @@ import {
   LayoutDashboard,
   FileHeart,
   ChartLine,
-  History,
-  Pill,
-  Calendar,
   Bot,
   User,
   Settings,
@@ -21,7 +18,9 @@ import {
   ShieldCheck,
   UserRound,
   Users,
-  LogOut
+  LogOut,
+  FileText,
+  CalendarClock
 } from "lucide-react";
 
 import { focusRing, nav, sectionLabel } from "../design/designTokens";
@@ -56,25 +55,35 @@ const menuSections = [
         path: "/analytics",
         icon: <ChartLine size={20} />,
         roles: ["user"]
-      },
+      }
+    ]
+  },
+  {
+    id: "patient-clinic",
+    labelTh: "จากแพทย์ (อ่านอย่างเดียว)",
+    labelEn: "From Doctor (Read-only)",
+    items: [
       {
-        nameKey: "nav.items.history",
-        path: "/history",
-        icon: <History size={20} />,
+        labelTh: "คำแนะนำจากแพทย์",
+        labelEn: "Recommendations",
+        path: "/recommendations",
+        icon: <FileText size={20} />,
         roles: ["user"]
       },
       {
-        nameKey: "nav.items.medications",
-        path: "/medications",
-        icon: <Pill size={20} />,
+        labelTh: "รายการติดตามผล",
+        labelEn: "Follow-ups",
+        path: "/follow-ups",
+        icon: <CalendarClock size={20} />,
         roles: ["user"]
-      },
-      {
-        nameKey: "nav.items.appointments",
-        path: "/appointments",
-        icon: <Calendar size={20} />,
-        roles: ["user"]
-      },
+      }
+    ]
+  },
+  {
+    id: "patient-account",
+    labelTh: "บัญชีและระบบ",
+    labelEn: "Account & System",
+    items: [
       {
         nameKey: "nav.items.assistant",
         path: "/assistant",
@@ -167,7 +176,8 @@ const roleLabelKeys = {
 
 export default function Sidebar({ onClose }) {
   const { darkMode } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isEn = language === "en";
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
@@ -196,7 +206,7 @@ export default function Sidebar({ onClose }) {
     <aside
       className={`flex min-h-screen w-64 flex-col p-5 transition-colors ${
         darkMode
-          ? "bg-slate-950 text-white"
+          ? "border-r border-white/[0.08] bg-[#111827] text-slate-100"
           : "border-r border-slate-200 bg-white text-slate-900"
       }`}
     >
@@ -235,7 +245,13 @@ export default function Sidebar({ onClose }) {
       <nav className="flex-1 space-y-1 overflow-y-auto" aria-label={t("nav.mainMenu")}>
         {visibleSections.map((section) => (
           <div key={section.id}>
-            <p className={sectionLabel(darkMode)}>{t(section.labelKey)}</p>
+            <p className={sectionLabel(darkMode)}>
+              {section.labelKey
+                ? t(section.labelKey)
+                : isEn
+                  ? section.labelEn
+                  : section.labelTh}
+            </p>
 
             <div className="space-y-1">
               {section.items.map((item) => (
@@ -251,7 +267,13 @@ export default function Sidebar({ onClose }) {
                   }
                 >
                   <span aria-hidden="true">{item.icon}</span>
-                  <span className="font-medium">{t(item.nameKey)}</span>
+                  <span className="font-medium">
+                    {item.nameKey
+                      ? t(item.nameKey)
+                      : isEn
+                        ? item.labelEn
+                        : item.labelTh}
+                  </span>
                 </NavLink>
               ))}
             </div>
@@ -262,8 +284,10 @@ export default function Sidebar({ onClose }) {
       {/* Bottom User Card */}
       {user?.role !== "doctor" && (
         <div
-          className={`mt-6 rounded-xl p-3 ${
-            darkMode ? "bg-slate-800" : "bg-slate-100"
+          className={`mt-6 rounded-2xl p-3 ${
+            darkMode
+              ? "border border-white/[0.06] bg-slate-800/60"
+              : "bg-slate-100"
           }`}
         >
           <div className="flex items-center gap-3">

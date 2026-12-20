@@ -18,6 +18,8 @@ const Settings = lazy(() => import("../pages/Settings"));
 const Login = lazy(() => import("../pages/Login"));
 const Register = lazy(() => import("../pages/Register"));
 const MentalHealth = lazy(() => import("../pages/MentalHealth"));
+const MyRecommendations = lazy(() => import("../pages/MyRecommendations"));
+const MyFollowUps = lazy(() => import("../pages/MyFollowUps"));
 const DoctorApplication = lazy(() => import("../pages/DoctorApplication"));
 const AdminDoctorApplications = lazy(
   () => import("../pages/admin/DoctorApplications")
@@ -115,6 +117,14 @@ export default function AppRoutes() {
 
           {/* Patient-only (ไม่ต้องใช้ Provider ข้อมูลสุขภาพ) */}
           <Route element={<PatientOnlyArea />}>
+            <Route
+              path="/recommendations"
+              element={<MyRecommendations />}
+            />
+            <Route
+              path="/follow-ups"
+              element={<MyFollowUps />}
+            />
             <Route
               path="/doctor-application"
               element={<DoctorApplication />}

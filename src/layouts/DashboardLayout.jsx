@@ -23,8 +23,8 @@ export default function DashboardLayout() {
     h-full
     transition-colors
     ${darkMode
-          ? "bg-[#09090b] text-white"
-          : "bg-slate-100 text-black"
+          ? "bg-[#0B1120] text-slate-100"
+          : "bg-[#F4F6F8] text-slate-900"
         }
   `}
     >

@@ -23,6 +23,7 @@ export const HealthProvider = ({ children }) => {
 
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // ใช้ระบุคำขอปัจจุบัน ป้องกันผลลัพธ์จากคำขอเก่า
   const requestIdRef = useRef(0);
@@ -32,12 +33,14 @@ export const HealthProvider = ({ children }) => {
 
     if (!token) {
       setRecords([]);
+      setError(null);
       setLoading(false);
       return;
     }
 
     try {
       setLoading(true);
+      setError(null);
 
       const data = await getHealthRecords();
 
@@ -47,10 +50,11 @@ export const HealthProvider = ({ children }) => {
       }
 
       setRecords(Array.isArray(data) ? data : []);
-    } catch (error) {
+    } catch (err) {
       if (requestId === requestIdRef.current) {
-        console.error("Failed to fetch health records:", error);
+        console.error("Failed to fetch health records:", err);
         setRecords([]);
+        setError(err.response?.data?.message || "ไม่สามารถโหลดข้อมูลสุขภาพได้");
       }
     } finally {
       if (requestId === requestIdRef.current) {
@@ -123,6 +127,7 @@ export const HealthProvider = ({ children }) => {
       value={{
         records,
         loading,
+        error,
         addRecord,
         updateRecord,
         deleteRecord,
