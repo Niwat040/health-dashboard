@@ -1,7 +1,7 @@
 # PROJECT.md — Personal Health Dashboard
 
 > **เอกสารหลักของโปรเจกต์ (ไฟล์เดียว)** — อ่านก่อนเริ่มงานทุก Session และอัปเดตทุกครั้งที่จบงาน
-> **อัปเดตล่าสุด:** 2026-12-11 (SEAST) — Phase 5.3 · **Branch:** `portfolio` · **HEAD:** `d27a4fd` (3 commits)
+> **อัปเดตล่าสุด:** 2026-12-19 (SEAST) — D5 & D6 · **Branch:** `feat/rbac-doctor-dashboard` (branched from `portfolio` `d27a4fd`)
 > **แทนที่:** `PROJECT_CONTEXT.md`, `PROJECT_PROGRESS.md`, `CHANGELOG.md` — **ลบเอกสารเดิมทั้ง 3 ไฟล์แล้ว 2026-12-07** หลังตรวจว่า `.bak` มีอยู่และเปิดอ่านได้ (ดู §3.5, §5.4)
 > **ที่มาของข้อมูล:** ตรวจสอบโค้ดจริงใน repository และผลทดสอบที่รันจริงในแต่ละ Session — ไม่มีข้อมูลลับในไฟล์นี้
 > **หลักการบันทึก (กันข้อมูลซ้ำซ้อน):** §4 = สถานะปัจจุบัน · §5 = อะไรเปลี่ยน/ทำไม/ไฟล์ไหน · §7 = ตัวเลขและหลักฐานการทดสอบ (อ้างด้วยรหัส `V1`–`V18`) — ผลทดสอบไม่ถูกเขียนซ้ำในที่อื่นนอกจาก §7
@@ -735,6 +735,19 @@ vite-health-dashboard/
 
 > รูปแบบเวลา: **SEAST (GMT+7)** · ใหม่สุดอยู่บนสุด · ทุก entry: ไม่มี commit/push เว้นแต่ระบุ
 > ตัวเลขผลทดสอบอยู่ใน §7 (อ้างรหัส `V<n>`) — ที่นี่บันทึกว่า **เปลี่ยนอะไร ทำไม ไฟล์ไหน และสำรองอะไร**
+
+### 5.1l [2026-12-19] D5 All-in-One Doctor Dashboard, D6 Doctor Profile & UI/UX Polish
+- **D5 — Complete Doctor Dashboard (7 Sections):**
+  - **Backend (additive, read-only, ไม่แก้ Schema):** ขยาย `GET /api/doctor/overview` เพิ่ม `completedFollowUps`, `followUpStats` (`total`/`completed`/`pending`/`cancelled`/`overdue`), `assessmentTrend` (6 เดือน), `latestHealthByPatient` และเพิ่ม `GET /api/doctor/follow-ups?month=YYYY-MM` (`backend/controllers/doctorOverviewController.js`, `backend/routes/assignmentRoutes.js`)
+  - **Frontend ใหม่ (6):** `PatientHealthStatusChart.jsx` (Donut with center text + ปิงปอง 7 สีจาก `pingpongRule.js`), `PhysicalHealthAnalytics.jsx` (Biaxial `ComposedChart` Weight/BMI, Gradient `AreaChart` ความดัน SBP/DBP และน้ำตาลแยกชนิด), `MentalHealthAnalytics.jsx` (Gradient `AreaChart` แยก PHQ-9 / ST-5), `ClinicalWorkflowAnalytics.jsx`, `FollowUpCalendar.jsx` (ปฏิทินรายเดือน + agenda แผงขวา), `useSelectedPatientTrends.js` + `doctorDemoData.js` (ปุ่ม Demo Preview แบบ opt-in)
+- **D6 — Doctor Profile UI Redesign:** ปรับ `src/pages/doctor/DoctorProfile.jsx` เป็น Modern Medical Card (Profile Header + Personal Info + Account/Verification Info เฉพาะฟิลด์จริงจาก `GET /api/auth/me`) + รองรับ TH/EN เต็มรูปแบบ
+- **UI/UX & Navigation Polish:**
+  - เพิ่ม Uiverse.io components พร้อมเครดิต MIT: `ThemeSwitch` (Navbar/AuthLayout), `ToggleSwitch` (Settings), Wave `Loading` (`Loading.jsx`/`StatePanel.jsx`)
+  - ย้ายปุ่ม `Logout` จาก Header (`Navbar.jsx`) ไปไว้ในการ์ดโปรไฟล์ใน `Sidebar.jsx` และ `DoctorSidebar.jsx` + เพิ่มปุ่มสลับภาษา `TH | EN` บน Header
+  - เชื่อม `useLanguage()` ให้ `Navbar`, `Sidebar`, `DoctorSidebar`, `DoctorDashboard`, `DoctorProfile`
+  - ปรับขนาดฟอนต์เป็นเลขคู่ทั้งระบบ, ซ่อน `Topbar` ช่องค้นหาใน `DoctorLayout.jsx`, และแก้ Sidebar กระตุกด้วย `ResponsiveContainer debounce={200}` + `transition-[width,opacity] duration-200`
+- **Git & Cleanup:** เพิ่ม `Videos.lnk`, `reference/`, `.agents/`, `skills-lock.json` ใน `.gitignore` · แตก branch `feat/rbac-doctor-dashboard` และ commit checkpoint แล้ว · ลบไฟล์ `.bak`/`.backup` เก่าทั้งหมด (**คง `backend/.env.pre-view.bak` ไว้**)
+- **ตรวจสอบ:** `node --check` ผ่าน · `eslint` ผ่าน 0 error ทุกไฟล์ที่สร้าง/แก้ · `npm run build` ผ่าน
 
 ### 5.1k [2026-12-12] D2 — KPI แดชบอร์ดแพทย์นับถูกต้อง
 - **ทำไม:** KPI เดิมนับจากรายการที่โหลดได้ (ผู้ป่วย 20 รายแรก, 100 แถวต่อผู้ป่วย) ทำให้ตัวเลขขาด และยิงถึง 61 คำขอ
