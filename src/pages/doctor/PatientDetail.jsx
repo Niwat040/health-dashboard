@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
+import { io } from "socket.io-client";
 import {
   Activity,
   CalendarClock,
   ClipboardList,
+  Heart,
   Lightbulb,
   Stethoscope,
   UserRound
@@ -18,6 +20,7 @@ import {
   StatePanel
 } from "../../components/doctor";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import {
   accent,
   border,
@@ -41,6 +44,7 @@ export default function PatientDetail() {
   const { patientId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { darkMode } = useTheme();
+  const { token } = useAuth();
 
   const validTabValues = TABS.map((item) => item.value);
   const initialTab = validTabValues.includes(searchParams.get("tab"))
@@ -52,6 +56,31 @@ export default function PatientDetail() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState(initialTab);
   const [reloadKey, setReloadKey] = useState(0);
+  const [liveHeartRate, setLiveHeartRate] = useState(null);
+
+  // รับค่าชีพจรเรียลไทม์ของผู้ป่วยรายนี้จาก Backend Socket.IO (เฉพาะแพทย์ที่ได้รับมอบหมาย)
+  useEffect(() => {
+    if (!token || !patientId) return;
+
+    const socket = io("http://localhost:5000", {
+      auth: { token },
+      transports: ["websocket"]
+    });
+
+    socket.on("heart-rate:live", (reading) => {
+      if (
+        reading &&
+        String(reading.patientId) === String(patientId) &&
+        Number.isFinite(Number(reading.bpm))
+      ) {
+        setLiveHeartRate(reading);
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [token, patientId]);
 
   const handleTabChange = (nextTab) => {
     setTab(nextTab);
@@ -186,6 +215,14 @@ export default function PatientDetail() {
               <Activity size={13} />
               ข้อมูลสุขภาพผู้ป่วย — อ่านเท่านั้น
             </span>
+
+            {liveHeartRate && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500 ring-1 ring-emerald-500/30">
+                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+                <Heart size={12} className="fill-red-500 text-red-500" />
+                LIVE · {liveHeartRate.bpm} BPM
+              </span>
+            )}
           </>
         }
       />

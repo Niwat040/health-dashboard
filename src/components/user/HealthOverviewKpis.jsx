@@ -1,6 +1,9 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { io } from "socket.io-client";
 import { Activity, Heart, Scale, Gauge, ArrowUpRight } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import { useLanguage } from "../../context/LanguageContext";
 import {
   iconTile,
@@ -42,8 +45,29 @@ function formatBloodPressure(record) {
 
 export default function HealthOverviewKpis({ latestRecord, loading }) {
   const { darkMode } = useTheme();
+  const { token } = useAuth();
   const { language } = useLanguage();
   const isEn = language === "en";
+  const [liveHeartRate, setLiveHeartRate] = useState(null);
+
+  useEffect(() => {
+    if (!token) return;
+
+    const socket = io("http://localhost:5000", {
+      auth: { token },
+      transports: ["websocket"]
+    });
+
+    socket.on("heart-rate:live", (reading) => {
+      if (reading && Number.isFinite(Number(reading.bpm))) {
+        setLiveHeartRate(reading);
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [token]);
 
   if (loading) {
     return (
@@ -67,9 +91,11 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
 
   const recordedDate = latestRecord ? formatShortDate(latestRecord.date, isEn) : null;
   const bpValue = formatBloodPressure(latestRecord);
-  const hrValue = isValidNumber(latestRecord?.heartRate)
-    ? String(Number(latestRecord.heartRate))
-    : null;
+  const hrValue = liveHeartRate
+    ? String(liveHeartRate.bpm)
+    : isValidNumber(latestRecord?.heartRate)
+      ? String(Number(latestRecord.heartRate))
+      : null;
 
   const standardItems = [
     {
@@ -165,12 +191,18 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
         </article>
       ))}
 
-      {/* Heart Rate Ring Card (Soft Minimal Ring Gauge) */}
+      {/* Heart Rate Ring Card (Soft Minimal Ring Gauge + Live Socket.IO) */}
       <article
-        className={`flex flex-col items-center justify-center border p-5 text-center transition-colors ${radii.card} ${surface(
+        className={`relative flex flex-col items-center justify-center border p-5 text-center transition-colors ${radii.card} ${surface(
           darkMode
         )}`}
       >
+        {liveHeartRate && (
+          <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500">
+            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+            LIVE
+          </span>
+        )}
         <div
           className={`flex h-28 w-28 flex-col items-center justify-center rounded-full border-[5px] ${
             hrValue
@@ -196,13 +228,17 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
         </div>
 
         <p className={`mt-2.5 text-xs ${text.muted(darkMode)}`}>
-          {hrValue && recordedDate
+          {liveHeartRate
             ? isEn
-              ? `Heart Rate · ${recordedDate}`
-              : `ชีพจร · ${recordedDate}`
-            : isEn
-              ? "Heart Rate · No data"
-              : "ชีพจร · ยังไม่มีข้อมูล"}
+              ? "Live from Mobile App"
+              : "ชีพจรเรียลไทม์จากแอปมือถือ"
+            : hrValue && recordedDate
+              ? isEn
+                ? `Heart Rate · ${recordedDate}`
+                : `ชีพจร · ${recordedDate}`
+              : isEn
+                ? "Heart Rate · No data"
+                : "ชีพจร · ยังไม่มีข้อมูล"}
         </p>
       </article>
     </section>

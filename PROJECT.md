@@ -1,7 +1,7 @@
 # PROJECT.md — Personal Health Dashboard
 
 > **เอกสารหลักของโปรเจกต์ (ไฟล์เดียว)** — อ่านก่อนเริ่มงานทุก Session และอัปเดตทุกครั้งที่จบงาน
-> **อัปเดตล่าสุด:** 2026-12-19 (SEAST) — D5 & D6 · **Branch:** `feat/rbac-doctor-dashboard` (branched from `portfolio` `d27a4fd`)
+> **อัปเดตล่าสุด:** 2026-12-26 (SEAST) — User U1/U2, Bento UI, Dark Mode, Doctor Register Flow, Admin UI, Mobile App (`mobile/`) & Real-time Heart Rate Socket.IO · **Branch:** `feat/rbac-doctor-dashboard` (branched from `portfolio` `d27a4fd`)
 > **แทนที่:** `PROJECT_CONTEXT.md`, `PROJECT_PROGRESS.md`, `CHANGELOG.md` — **ลบเอกสารเดิมทั้ง 3 ไฟล์แล้ว 2026-12-07** หลังตรวจว่า `.bak` มีอยู่และเปิดอ่านได้ (ดู §3.5, §5.4)
 > **ที่มาของข้อมูล:** ตรวจสอบโค้ดจริงใน repository และผลทดสอบที่รันจริงในแต่ละ Session — ไม่มีข้อมูลลับในไฟล์นี้
 > **หลักการบันทึก (กันข้อมูลซ้ำซ้อน):** §4 = สถานะปัจจุบัน · §5 = อะไรเปลี่ยน/ทำไม/ไฟล์ไหน · §7 = ตัวเลขและหลักฐานการทดสอบ (อ้างด้วยรหัส `V1`–`V18`) — ผลทดสอบไม่ถูกเขียนซ้ำในที่อื่นนอกจาก §7
@@ -366,6 +366,9 @@ vite-health-dashboard/
 | Phase 4 | Frontend role-based routing/layout | ✅ Completed (2026-12-06) — build ผ่าน; ยังไม่คลิกทดสอบบนเบราว์เซอร์ |
 | Phase 5 | ฟีเจอร์ฝั่งแพทย์ (ประเมิน/แนะนำ/ติดตาม) | ✅ Completed — **5.1 ✅** (backend + UI + E2E API); **5.2 ✅ backend** (2026-12-10); **5.3 ✅ backend** (2026-12-11, E2E 32/32); **5.4 ✅ S3–S11** (Seed Admin, Admin Users API, Doctor/Admin UI, Routing, security review, README — ทดสอบเบราว์เซอร์ 33/33, API 27/27); **Doctor UI/UX Redesign ✅ D1–D4** (2026-12-11 — ตรวจเบราว์เซอร์จริง 24/24) |
 | Phase 6 | ชุดทดสอบอัตโนมัติ (Auth/403/404/IDOR) | ⬜ Pending |
+| — | **U1 & U2: User Portal Redesign + Responsibility Separation** (Bento UI, Heart Rate Ring, Doctor-style Charts, `MyRecommendations`/`MyFollowUps` Read-only, Sidebar Cleanup, `Profile`/`HealthRecords`/`MentalHealth`/`Analytics`, Plus Jakarta Sans + IBM Plex Sans Thai, Deep Obsidian-Slate Dark Mode, TH/EN) | ✅ Completed (2026-12-20) — `npm run build` & `eslint` ผ่าน |
+| — | **Doctor Register Flow & Admin Dashboard UI** (`/register` แยกแท็บ Patient/Doctor, `RoleHome` redirect pending/rejected, `AdminDashboard` Bento UI, Auth/Login polish) | ✅ Completed (2026-12-26) — `npm run build` & `eslint` ผ่าน |
+| — | **Mobile App (`mobile/` — React Native Expo Android) + Real-time Heart Rate Socket.IO** (Phase M1–M4: Login/Register, 4 Tabs, 7-Color Pingpong, PHQ-9/ST-5, Care/Follow-ups, JWT Socket.IO In-memory buffer, `LIVE` BPM บน Web User & Doctor) | ✅ Completed โครงสร้าง (2026-12-26) — รอต่อ Smartwatch BLE จริงเมื่อมีอุปกรณ์ |
 | — | แก้ปัญหา Login 500 | ✅ Completed (root cause = MongoDB Atlas IP whitelist) |
 | — | เพิ่ม stack trace log ใน login | ✅ Completed |
 | — | ชุดความปลอดภัยพื้นฐาน (helmet, rate limit, 404/error handler, `.gitignore`, `.env.example`) | ✅ Completed (2026-12-01) |
