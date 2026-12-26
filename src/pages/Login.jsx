@@ -51,7 +51,7 @@ export default function Login() {
       <div
         className={`rounded-3xl border p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] transition-colors sm:p-8 ${
           darkMode
-            ? "border-zinc-700 bg-[#18181b]"
+            ? "border-white/[0.08] bg-[#111827]"
             : "border-slate-200 bg-white"
         }`}
       >

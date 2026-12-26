@@ -193,10 +193,21 @@ export default function Sidebar({ onClose }) {
   }
 
   // แสดงเฉพาะเมนูที่ role ปัจจุบันมีสิทธิ์
+  // ซ่อนเมนูสมัครแพทย์จากผู้ใช้ทั่วไป (แสดงเฉพาะผู้ที่กำลังรออนุมัติ/ถูกปฏิเสธ)
+  const isDoctorApplicant =
+    user?.role === "user" &&
+    (user?.doctorStatus === "pending" || user?.doctorStatus === "rejected");
+
   const visibleSections = menuSections
     .map((section) => ({
       ...section,
-      items: section.items.filter((item) => item.roles.includes(user?.role))
+      items: section.items.filter((item) => {
+        if (!item.roles.includes(user?.role)) return false;
+        if (item.path === "/doctor-application" && !isDoctorApplicant) {
+          return false;
+        }
+        return true;
+      })
     }))
     .filter((section) => section.items.length > 0);
 

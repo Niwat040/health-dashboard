@@ -1,26 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
-import { ArrowRight, Lock, Mail, UserRound } from "lucide-react";
+import {
+  ArrowRight,
+  Lock,
+  Mail,
+  UserRound,
+  Stethoscope,
+  Building2,
+  Award,
+  FileText
+} from "lucide-react";
 
 import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 import { AuthField, AuthLayout } from "../components/auth";
-import { focusRing, text } from "../design/designTokens";
+import { border, focusRing, surfaceMuted, text } from "../design/designTokens";
 
-// หน้า Register — หน้าตาใหม่แบบ Split Screen
-// คงสัญญาเดิม: POST /api/auth/register {name, email, password} → role "user" กำหนดโดย Backend
-// ไม่ส่ง role จากฝั่งหน้าจอ และไม่บันทึก token ที่ตอบกลับ (พฤติกรรมเดิม)
 export default function Register() {
   const navigate = useNavigate();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isEn = language === "en";
   const { darkMode } = useTheme();
 
+  const [accountType, setAccountType] = useState("patient");
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
-    confirmPassword: ""
+    confirmPassword: "",
+    licenseNumber: "",
+    specialty: "",
+    hospital: "",
+    note: ""
   });
 
   const [loading, setLoading] = useState(false);
@@ -59,24 +71,69 @@ export default function Register() {
       return;
     }
 
+    if (
+      accountType === "doctor" &&
+      (!form.licenseNumber.trim() ||
+        !form.specialty.trim() ||
+        !form.hospital.trim())
+    ) {
+      setError(
+        isEn
+          ? "Please fill in your medical license number, specialty, and hospital."
+          : "กรุณากรอกเลขใบประกอบวิชาชีพ ความเชี่ยวชาญ และโรงพยาบาลให้ครบถ้วน"
+      );
+      return;
+    }
+
     try {
       setLoading(true);
 
+      // 1. สมัครบัญชีตาม API เดิม (Backend กำหนด role: "user")
       await axios.post("http://localhost:5000/api/auth/register", {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password
       });
 
-      setSuccess(t("auth.registerSuccess"));
+      // 2. หากเลือกสมัครเป็นแพทย์ ให้ส่งใบสมัครแพทย์ต่อทันที (ใช้ API เดิม)
+      if (accountType === "doctor") {
+        const loginRes = await axios.post("http://localhost:5000/api/auth/login", {
+          email: form.email.trim(),
+          password: form.password
+        });
+        const tempToken = loginRes.data?.token;
+
+        if (tempToken) {
+          await axios.post(
+            "http://localhost:5000/api/doctor-application",
+            {
+              licenseNumber: form.licenseNumber.trim(),
+              specialty: form.specialty.trim(),
+              hospital: form.hospital.trim(),
+              note: form.note.trim()
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${tempToken}`
+              }
+            }
+          );
+        }
+
+        setSuccess(
+          isEn
+            ? "Doctor account registered and application submitted for admin review."
+            : "สมัครสมาชิกและส่งใบสมัครแพทย์เรียบร้อยแล้ว รอผู้ดูแลระบบตรวจสอบ"
+        );
+      } else {
+        setSuccess(t("auth.registerSuccess"));
+      }
 
       redirectTimer.current = setTimeout(() => {
         navigate("/login", { state: { registered: true } });
-      }, 1600);
+      }, 1800);
     } catch (err) {
-      setError(
-        err.response?.data?.message || t("auth.registerFailed")
-      );
+      setError(err.response?.data?.message || t("auth.registerFailed"));
     } finally {
       setLoading(false);
     }
@@ -87,13 +144,13 @@ export default function Register() {
       <div
         className={`rounded-3xl border p-6 shadow-[0_24px_60px_-30px_rgba(15,23,42,0.35)] transition-colors sm:p-8 ${
           darkMode
-            ? "border-zinc-700 bg-[#18181b]"
+            ? "border-white/[0.08] bg-[#111827]"
             : "border-slate-200 bg-white"
         }`}
       >
         <h1
           className={`text-2xl font-bold tracking-tight ${
-            darkMode ? "text-white" : "text-[#0F172A]"
+            darkMode ? "text-slate-100" : "text-[#0F172A]"
           }`}
         >
           {t("auth.registerTitle")}
@@ -103,7 +160,56 @@ export default function Register() {
           {t("auth.registerSubtitle")}
         </p>
 
-        <form onSubmit={submit} className="mt-6 space-y-4">
+        {/* Role Selector Tabs */}
+        <div
+          className={`mt-5 grid grid-cols-2 gap-1.5 rounded-2xl border p-1 ${border(
+            darkMode
+          )} ${surfaceMuted(darkMode)}`}
+          role="tablist"
+          aria-label={isEn ? "Select account type" : "เลือกประเภทบัญชี"}
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === "patient"}
+            onClick={() => {
+              setAccountType("patient");
+              setError("");
+            }}
+            className={`flex items-center justify-center gap-2 rounded-xl py-2 text-xs sm:text-sm font-semibold transition-all ${focusRing(
+              darkMode
+            )} ${
+              accountType === "patient"
+                ? "bg-blue-600 text-white shadow-sm"
+                : text.muted(darkMode)
+            }`}
+          >
+            <UserRound size={16} aria-hidden="true" />
+            <span>{isEn ? "Patient / User" : "ผู้ใช้งานทั่วไป"}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={accountType === "doctor"}
+            onClick={() => {
+              setAccountType("doctor");
+              setError("");
+            }}
+            className={`flex items-center justify-center gap-2 rounded-xl py-2 text-xs sm:text-sm font-semibold transition-all ${focusRing(
+              darkMode
+            )} ${
+              accountType === "doctor"
+                ? "bg-blue-600 text-white shadow-sm"
+                : text.muted(darkMode)
+            }`}
+          >
+            <Stethoscope size={16} aria-hidden="true" />
+            <span>{isEn ? "Doctor" : "แพทย์ (Doctor)"}</span>
+          </button>
+        </div>
+
+        <form onSubmit={submit} className="mt-5 space-y-4">
           <AuthField
             id="name"
             label={t("auth.fullName")}
@@ -153,6 +259,63 @@ export default function Register() {
             hideLabel={t("auth.hidePassword")}
           />
 
+          {/* Doctor Verification Fields */}
+          {accountType === "doctor" && (
+            <div
+              className={`space-y-4 rounded-2xl border p-4 ${border(
+                darkMode
+              )} ${surfaceMuted(darkMode)}`}
+            >
+              <p className={`text-xs font-semibold ${text.primary(darkMode)}`}>
+                {isEn
+                  ? "Medical Credentials (Verified by Admin)"
+                  : "ข้อมูลยืนยันวิชาชีพแพทย์ (ตรวจสอบโดยผู้ดูแลระบบ)"}
+              </p>
+
+              <AuthField
+                id="licenseNumber"
+                label={isEn ? "Medical License No." : "เลขใบประกอบวิชาชีพ (เลข ว.)"}
+                type="text"
+                icon={Award}
+                value={form.licenseNumber}
+                onChange={handleChange}
+                placeholder={isEn ? "e.g. MD-12345" : "เช่น ว.12345"}
+              />
+
+              <AuthField
+                id="specialty"
+                label={isEn ? "Specialty" : "ความเชี่ยวชาญ"}
+                type="text"
+                icon={Stethoscope}
+                value={form.specialty}
+                onChange={handleChange}
+                placeholder={
+                  isEn ? "e.g. Internal Medicine" : "เช่น อายุรกรรม, เวชศาสตร์ครอบครัว"
+                }
+              />
+
+              <AuthField
+                id="hospital"
+                label={isEn ? "Hospital / Clinic" : "โรงพยาบาล / คลินิก"}
+                type="text"
+                icon={Building2}
+                value={form.hospital}
+                onChange={handleChange}
+                placeholder={isEn ? "Hospital name" : "ชื่อโรงพยาบาลหรือคลินิก"}
+              />
+
+              <AuthField
+                id="note"
+                label={isEn ? "Additional Note (Optional)" : "หมายเหตุเพิ่มเติม (ไม่บังคับ)"}
+                type="text"
+                icon={FileText}
+                value={form.note}
+                onChange={handleChange}
+                placeholder={isEn ? "Optional note for admin" : "ข้อมูลเพิ่มเติมสำหรับผู้ดูแลระบบ"}
+              />
+            </div>
+          )}
+
           {error && (
             <p
               role="alert"
@@ -171,8 +334,8 @@ export default function Register() {
               role="status"
               className={`rounded-xl border px-4 py-3 text-sm font-medium ${
                 darkMode
-                  ? "border-green-900 bg-green-950/40 text-green-300"
-                  : "border-green-200 bg-green-50 text-green-700"
+                  ? "border-emerald-900 bg-emerald-950/40 text-emerald-300"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-700"
               }`}
             >
               {success}
@@ -186,7 +349,13 @@ export default function Register() {
               darkMode
             )}`}
           >
-            {loading ? t("auth.creatingAccount") : t("auth.register")}
+            {loading
+              ? t("auth.creatingAccount")
+              : accountType === "doctor"
+                ? isEn
+                  ? "Register & Submit Doctor Application"
+                  : "สมัครสมาชิกและส่งใบสมัครแพทย์"
+                : t("auth.register")}
             {!loading && !success && (
               <ArrowRight size={17} aria-hidden="true" />
             )}

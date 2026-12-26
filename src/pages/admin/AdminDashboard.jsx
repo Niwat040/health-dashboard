@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
-  ArrowRight,
   CalendarCheck,
+  ChevronRight,
   RefreshCw,
   ShieldCheck,
   Stethoscope,
@@ -11,10 +11,24 @@ import {
   Users
 } from "lucide-react";
 
-import { Card, SectionTitle, StatCard } from "../../components/ui";
+import StatePanel from "../../components/doctor/StatePanel";
 import { useTheme } from "../../context/ThemeContext";
+import { useLanguage } from "../../context/LanguageContext";
 import { getDoctorApplications } from "../../services/doctorService";
 import { getAdminUsers, getAssignments } from "../../services/adminService";
+import {
+  border,
+  container,
+  focusRing,
+  ghostButton,
+  iconTile,
+  kpiValue,
+  radii,
+  sectionTitle,
+  surface,
+  surfaceMuted,
+  text
+} from "../../design/designTokens";
 
 const emptySummary = {
   pending: 0,
@@ -28,6 +42,8 @@ const emptySummary = {
 
 export default function AdminDashboard() {
   const { darkMode } = useTheme();
+  const { language } = useLanguage();
+  const isEn = language === "en";
 
   const [summary, setSummary] = useState(emptySummary);
   const [loading, setLoading] = useState(true);
@@ -71,9 +87,7 @@ export default function AdminDashboard() {
       }
 
       if (assignmentsResult.status === "fulfilled") {
-        const assignments = Array.isArray(
-          assignmentsResult.value.assignments
-        )
+        const assignments = Array.isArray(assignmentsResult.value.assignments)
           ? assignmentsResult.value.assignments
           : [];
 
@@ -125,118 +139,180 @@ export default function AdminDashboard() {
     setReloadKey((previous) => previous + 1);
   };
 
-  const mutedText = darkMode ? "text-slate-400" : "text-slate-500";
-
   const cards = [
     {
-      title: "ใบสมัครรออนุมัติ",
+      key: "pending",
+      title: isEn ? "Pending Applications" : "ใบสมัครรออนุมัติ",
       value: summary.pending,
-      icon: <ShieldCheck size={24} />
+      icon: <ShieldCheck size={20} />
     },
     {
-      title: "แพทย์ที่อนุมัติแล้ว",
+      key: "approved",
+      title: isEn ? "Approved Doctors" : "แพทย์ที่อนุมัติแล้ว",
       value: summary.approved,
-      icon: <Stethoscope size={24} />
+      icon: <Stethoscope size={20} />
     },
     {
-      title: "บัญชีแพทย์ทั้งหมด",
+      key: "doctors",
+      title: isEn ? "Total Doctors" : "บัญชีแพทย์ทั้งหมด",
       value: summary.doctors,
-      icon: <UserRound size={24} />
+      icon: <UserRound size={20} />
     },
     {
-      title: "ผู้ป่วยทั้งหมด",
+      key: "patients",
+      title: isEn ? "Total Patients" : "ผู้ป่วยทั้งหมด",
       value: summary.patients,
-      icon: <Users size={24} />
+      icon: <Users size={20} />
     },
     {
-      title: "การมอบหมายที่ใช้งานอยู่",
+      key: "activeAssignments",
+      title: isEn ? "Active Assignments" : "การมอบหมายที่ใช้งานอยู่",
       value: summary.activeAssignments,
-      icon: <CalendarCheck size={24} />
+      icon: <CalendarCheck size={20} />
     },
     {
-      title: "การมอบหมายที่สิ้นสุดแล้ว",
+      key: "endedAssignments",
+      title: isEn ? "Ended Assignments" : "การมอบหมายที่สิ้นสุดแล้ว",
       value: summary.endedAssignments,
-      icon: <CalendarCheck size={24} />
+      icon: <CalendarCheck size={20} />
     }
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <SectionTitle
-          title="แดชบอร์ดผู้ดูแลระบบ"
-          subtitle="สรุปจากข้อมูลที่ API รองรับจริง"
-        />
+    <div className={`${container} space-y-6`}>
+      <header
+        className={`border p-5 sm:p-6 ${radii.card} ${surface(darkMode)}`}
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className={iconTile(darkMode, "h-11 w-11")} aria-hidden="true">
+              <ShieldCheck size={22} />
+            </div>
+            <div>
+              <h1 className={`text-xl sm:text-2xl font-bold ${text.primary(darkMode)}`}>
+                {isEn ? "Admin Dashboard" : "แดชบอร์ดผู้ดูแลระบบ"}
+              </h1>
+              <p className={`text-xs sm:text-sm ${text.muted(darkMode)}`}>
+                {isEn
+                  ? "Real-time overview of doctor applications, users, and assignments."
+                  : "สรุปข้อมูลจริงจากระบบใบสมัครแพทย์ ผู้ใช้งาน และการมอบหมาย"}
+              </p>
+            </div>
+          </div>
 
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 ${
-            darkMode
-              ? "border-zinc-700 text-slate-300 hover:bg-zinc-800"
-              : "border-slate-300 text-slate-700 hover:bg-slate-100"
-          }`}
-        >
-          <RefreshCw size={15} />
-          รีเฟรช
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className={`${ghostButton(darkMode)} ${focusRing(darkMode)}`}
+          >
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} />
+            <span>{isEn ? "Refresh" : "รีเฟรช"}</span>
+          </button>
+        </div>
+      </header>
 
       {error && (
-        <Card>
-          <p className="flex items-center gap-2 text-sm text-red-500">
-            <AlertCircle size={16} />
-            {error}
-          </p>
-        </Card>
+        <div
+          role="alert"
+          className={`flex items-center gap-2 rounded-2xl border px-4 py-3 text-sm ${
+            darkMode
+              ? "border-red-500/30 bg-red-500/10 text-red-300"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          <AlertCircle size={16} aria-hidden="true" />
+          <span>{error}</span>
+        </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {cards.map((card) => (
-          <StatCard
-            key={card.title}
-            title={card.title}
-            value={loading ? "..." : card.value}
-            icon={card.icon}
-          />
-        ))}
-      </div>
+      {loading ? (
+        <StatePanel
+          variant="loading"
+          message={isEn ? "Loading admin overview..." : "กำลังโหลดข้อมูลภาพรวมผู้ดูแลระบบ..."}
+        />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((card) => (
+            <article
+              key={card.key}
+              className={`flex flex-col justify-between border p-5 ${radii.card} ${surface(
+                darkMode
+              )}`}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className={`text-sm font-medium ${text.muted(darkMode)}`}>
+                  {card.title}
+                </p>
+                <div className={iconTile(darkMode, "h-10 w-10 rounded-full")} aria-hidden="true">
+                  {card.icon}
+                </div>
+              </div>
+              <p className={`mt-4 ${kpiValue} ${text.primary(darkMode)}`}>
+                {card.value}
+              </p>
+            </article>
+          ))}
+        </div>
+      )}
 
-      <Card>
-        <h3 className="text-lg font-bold">ทางลัด</h3>
+      <section
+        className={`border p-5 sm:p-6 space-y-4 ${radii.card} ${surface(darkMode)}`}
+      >
+        <h2 className={sectionTitle(darkMode)}>
+          {isEn ? "Quick Actions" : "ทางลัดการจัดการ"}
+        </h2>
 
-        <div className="mt-3 space-y-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <Link
             to="/admin/doctor-applications"
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm transition-colors ${
+            className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${border(
               darkMode
-                ? "border-zinc-700 hover:bg-zinc-800"
-                : "border-slate-200 hover:bg-slate-50"
-            }`}
+            )} ${surfaceMuted(darkMode)} hover:border-blue-500/40 ${focusRing(darkMode)}`}
           >
-            <span>ตรวจสอบใบสมัครแพทย์</span>
-            <ArrowRight size={16} className="text-blue-600" />
+            <div className="flex items-center gap-3">
+              <div className={iconTile(darkMode, "h-10 w-10 rounded-full")} aria-hidden="true">
+                <ShieldCheck size={18} />
+              </div>
+              <div>
+                <p className={`text-sm font-semibold ${text.primary(darkMode)}`}>
+                  {isEn ? "Review Doctor Applications" : "ตรวจสอบใบสมัครแพทย์"}
+                </p>
+                <p className={`text-xs ${text.muted(darkMode)}`}>
+                  {isEn
+                    ? `${summary.pending} pending review`
+                    : `รออนุมัติ ${summary.pending} รายการ`}
+                </p>
+              </div>
+            </div>
+            <ChevronRight size={18} className={text.muted(darkMode)} aria-hidden="true" />
           </Link>
 
           <Link
             to="/admin/assignments"
-            className={`flex items-center justify-between rounded-xl border px-4 py-3 text-sm transition-colors ${
+            className={`flex items-center justify-between gap-3 rounded-2xl border p-4 transition-colors ${border(
               darkMode
-                ? "border-zinc-700 hover:bg-zinc-800"
-                : "border-slate-200 hover:bg-slate-50"
-            }`}
+            )} ${surfaceMuted(darkMode)} hover:border-blue-500/40 ${focusRing(darkMode)}`}
           >
-            <span>มอบหมายแพทย์ให้ผู้ป่วย</span>
-            <ArrowRight size={16} className="text-blue-600" />
+            <div className="flex items-center gap-3">
+              <div className={iconTile(darkMode, "h-10 w-10 rounded-full")} aria-hidden="true">
+                <Users size={18} />
+              </div>
+              <div>
+                <p className={`text-sm font-semibold ${text.primary(darkMode)}`}>
+                  {isEn ? "Manage Doctor–Patient Assignments" : "มอบหมายแพทย์ให้ผู้ป่วย"}
+                </p>
+                <p className={`text-xs ${text.muted(darkMode)}`}>
+                  {isEn
+                    ? `${summary.activeAssignments} active assignments`
+                    : `ใช้งานอยู่ ${summary.activeAssignments} รายการ`}
+                </p>
+              </div>
+            </div>
+            <ChevronRight size={18} className={text.muted(darkMode)} aria-hidden="true" />
           </Link>
         </div>
-
-        <p className={`mt-4 text-xs ${mutedText}`}>
-          ตัวเลขทั้งหมดคำนวณจาก API ที่มีอยู่ (ใบสมัครแพทย์, การมอบหมาย,
-          รายชื่อผู้ใช้) ไม่มีข้อมูลสรุปที่สร้างขึ้นเอง
-        </p>
-      </Card>
+      </section>
     </div>
   );
 }

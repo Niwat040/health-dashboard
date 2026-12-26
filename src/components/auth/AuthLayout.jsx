@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
   return (
     <div
       className={`min-h-screen w-full transition-colors ${
-        darkMode ? "bg-[#09090b] text-white" : "bg-[#F8FAFC] text-[#0F172A]"
+        darkMode ? "bg-[#0B1120] text-slate-100" : "bg-[#F4F6F8] text-[#0F172A]"
       }`}
     >
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col lg:flex-row">
@@ -47,7 +47,7 @@ export default function AuthLayout({ children }) {
               {/* ปุ่มสลับภาษา ใช้ LanguageContext เดิม */}
               <div
                 className={`flex overflow-hidden rounded-xl border ${
-                  darkMode ? "border-zinc-700" : "border-slate-200"
+                  darkMode ? "border-white/[0.1]" : "border-slate-200"
                 }`}
                 role="group"
                 aria-label={t("auth.switchLanguage")}

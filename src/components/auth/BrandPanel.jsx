@@ -12,7 +12,8 @@ import HealthcareIllustration from "./HealthcareIllustration";
 // ฝั่งซ้ายของหน้า Login/Register: แบรนด์ + จุดเด่น + ภาพประกอบ
 export default function BrandPanel() {
   const { darkMode } = useTheme();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const isEn = language === "en";
 
   const features = [
     {
@@ -22,8 +23,10 @@ export default function BrandPanel() {
     },
     {
       icon: CalendarCheck,
-      title: t("auth.featureMedication"),
-      description: t("auth.featureMedicationDescription")
+      title: isEn ? "Mental Health & Follow-up" : "สุขภาพจิตและการติดตามผล",
+      description: isEn
+        ? "Track PHQ-9, ST-5, 7-color health status, and doctor follow-ups"
+        : "ประเมิน PHQ-9, ST-5, ปิงปอง 7 สี และรับคำแนะนำจากแพทย์ผู้ดูแล"
     },
     {
       icon: ShieldCheck,
@@ -95,7 +98,9 @@ export default function BrandPanel() {
             darkMode ? "text-slate-300" : "text-slate-600"
           }`}
         >
-          {t("auth.description")}
+          {isEn
+            ? "Track physical & mental health, 7-color status, and doctor recommendations securely in one place."
+            : "ติดตามสุขภาพกาย สุขภาพจิต สถานะปิงปอง 7 สี และคำแนะนำจากแพทย์ผู้ดูแลทั้งหมดในที่เดียว"}
         </p>
       </div>
 
