@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { LogOut, UserRound } from "lucide-react-native";
+import { Globe, LogOut, Moon, Sun, UserRound } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
+import { useAppPreferences } from "../context/AppPreferencesContext";
 import api from "../config/api";
 
 export default function CareProfileScreen() {
   const { user, logout } = useAuth();
+  const { darkMode, toggleTheme, language, toggleLanguage, isEn, colors } =
+    useAppPreferences();
+
   const [recommendations, setRecommendations] = useState([]);
   const [followUps, setFollowUps] = useState([]);
 
@@ -27,107 +31,215 @@ export default function CareProfileScreen() {
   }, []);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.profileCard}>
-        <View style={styles.avatar}>
-          <UserRound size={26} color="#2563EB" />
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.content}
+    >
+      {/* Profile Card */}
+      <View
+        style={[
+          styles.profileCard,
+          { backgroundColor: colors.card, borderColor: colors.border }
+        ]}
+      >
+        <View
+          style={[
+            styles.avatar,
+            { backgroundColor: darkMode ? "rgba(168,230,207,0.14)" : "#EFF6FF" }
+          ]}
+        >
+          <UserRound size={26} color={colors.mint} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{user?.name || "ผู้ใช้งาน"}</Text>
-          <Text style={styles.email}>{user?.email || "—"}</Text>
+          <Text style={[styles.name, { color: colors.text }]}>
+            {user?.name || (isEn ? "User" : "ผู้ใช้งาน")}
+          </Text>
+          <Text style={[styles.email, { color: colors.muted }]}>
+            {user?.email || "—"}
+          </Text>
         </View>
       </View>
 
-      <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>
-          รายการติดตามผลจากแพทย์ ({followUps.length})
+      {/* Appearance & Language Controls */}
+      <View
+        style={[
+          styles.sectionCard,
+          { backgroundColor: colors.card, borderColor: colors.border }
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {isEn ? "Preferences" : "ตั้งค่าการแสดงผล"}
+        </Text>
+
+        <View style={styles.prefRow}>
+          <TouchableOpacity
+            style={[
+              styles.prefBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border }
+            ]}
+            onPress={toggleTheme}
+          >
+            {darkMode ? (
+              <Sun size={18} color={colors.yellow} />
+            ) : (
+              <Moon size={18} color={colors.text} />
+            )}
+            <Text style={[styles.prefBtnText, { color: colors.text }]}>
+              {darkMode
+                ? isEn
+                  ? "Dark Wellness"
+                  : "โหมดมืด (Wellness)"
+                : isEn
+                  ? "Light Mode"
+                  : "โหมดสว่าง"}
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.prefBtn,
+              { backgroundColor: colors.surface, borderColor: colors.border }
+            ]}
+            onPress={toggleLanguage}
+          >
+            <Globe size={18} color={colors.mint} />
+            <Text style={[styles.prefBtnText, { color: colors.text }]}>
+              {language === "th" ? "ภาษาไทย (TH)" : "English (EN)"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Follow-ups */}
+      <View
+        style={[
+          styles.sectionCard,
+          { backgroundColor: colors.card, borderColor: colors.border }
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {isEn
+            ? `Doctor Follow-ups (${followUps.length})`
+            : `รายการติดตามผลจากแพทย์ (${followUps.length})`}
         </Text>
         {followUps.length === 0 ? (
-          <Text style={styles.empty}>ยังไม่มีรายการติดตามผล</Text>
+          <Text style={[styles.empty, { color: colors.muted }]}>
+            {isEn ? "No pending follow-ups" : "ยังไม่มีรายการติดตามผล"}
+          </Text>
         ) : (
           followUps.map((fu) => (
-            <View key={fu._id} style={styles.item}>
-              <Text style={styles.itemTitle}>
-                {fu.note || "นัดติดตามอาการ"}
+            <View
+              key={fu._id}
+              style={[styles.item, { backgroundColor: colors.surface }]}
+            >
+              <Text style={[styles.itemTitle, { color: colors.text }]}>
+                {fu.note || (isEn ? "Scheduled Follow-up" : "นัดติดตามอาการ")}
               </Text>
-              <Text style={styles.itemSub}>
-                กำหนด: {new Date(fu.dueDate).toLocaleDateString("th-TH")}
+              <Text style={[styles.itemSub, { color: colors.yellow }]}>
+                {isEn ? "Due:" : "กำหนด:"}{" "}
+                {new Date(fu.dueDate).toLocaleDateString(isEn ? "en-GB" : "th-TH")}
               </Text>
             </View>
           ))
         )}
       </View>
 
-      <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>
-          คำแนะนำจากแพทย์ ({recommendations.length})
+      {/* Recommendations */}
+      <View
+        style={[
+          styles.sectionCard,
+          { backgroundColor: colors.card, borderColor: colors.border }
+        ]}
+      >
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {isEn
+            ? `Doctor Recommendations (${recommendations.length})`
+            : `คำแนะนำจากแพทย์ (${recommendations.length})`}
         </Text>
         {recommendations.length === 0 ? (
-          <Text style={styles.empty}>ยังไม่มีคำแนะนำจากแพทย์</Text>
+          <Text style={[styles.empty, { color: colors.muted }]}>
+            {isEn ? "No recommendations yet" : "ยังไม่มีคำแนะนำจากแพทย์"}
+          </Text>
         ) : (
           recommendations.map((rec) => (
-            <View key={rec._id} style={styles.item}>
-              <Text style={styles.itemTitle}>{rec.title}</Text>
-              <Text style={styles.itemSub}>{rec.detail}</Text>
+            <View
+              key={rec._id}
+              style={[styles.item, { backgroundColor: colors.surface }]}
+            >
+              <Text style={[styles.itemTitle, { color: colors.text }]}>
+                {rec.title}
+              </Text>
+              <Text style={[styles.itemSub, { color: colors.muted }]}>
+                {rec.detail}
+              </Text>
             </View>
           ))
         )}
       </View>
 
-      <TouchableOpacity style={styles.logoutBtn} onPress={logout}>
-        <LogOut size={18} color="#FFFFFF" />
-        <Text style={styles.logoutText}>ออกจากระบบ</Text>
+      <TouchableOpacity
+        style={[
+          styles.logoutBtn,
+          { backgroundColor: colors.dangerBg, borderColor: colors.danger }
+        ]}
+        onPress={logout}
+      >
+        <LogOut size={18} color={colors.danger} />
+        <Text style={[styles.logoutText, { color: colors.danger }]}>
+          {isEn ? "Sign Out" : "ออกจากระบบ"}
+        </Text>
       </TouchableOpacity>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F6F8" },
+  container: { flex: 1 },
   content: { padding: 20, paddingBottom: 40, gap: 14 },
   profileCard: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
-    padding: 18,
-    elevation: 2
+    borderWidth: 1,
+    borderRadius: 24,
+    padding: 18
   },
   avatar: {
     width: 52,
     height: 52,
     borderRadius: 26,
-    backgroundColor: "#EFF6FF",
     alignItems: "center",
     justifyContent: "center"
   },
-  name: { fontSize: 18, fontWeight: "700", color: "#0F172A" },
-  email: { fontSize: 13, color: "#64748B", marginTop: 2 },
-  sectionCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 22,
-    padding: 18,
-    elevation: 2
+  name: { fontSize: 18, fontFamily: "Sarabun_700Bold" },
+  email: { fontSize: 13, marginTop: 2 },
+  sectionCard: { borderWidth: 1, borderRadius: 24, padding: 18 },
+  sectionTitle: { fontSize: 15, fontFamily: "Sarabun_700Bold", marginBottom: 12 },
+  prefRow: { flexDirection: "row", gap: 10 },
+  prefBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 10
   },
-  sectionTitle: { fontSize: 15, fontWeight: "700", color: "#0F172A", marginBottom: 10 },
-  empty: { fontSize: 13, color: "#94A3B8" },
-  item: {
-    backgroundColor: "#F8FAFC",
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 8
-  },
-  itemTitle: { fontSize: 14, fontWeight: "600", color: "#0F172A" },
-  itemSub: { fontSize: 12, color: "#64748B", marginTop: 3 },
+  prefBtnText: { fontSize: 12, fontFamily: "Sarabun_700Bold" },
+  empty: { fontSize: 13 },
+  item: { borderRadius: 16, padding: 12, marginBottom: 8 },
+  itemTitle: { fontSize: 14, fontFamily: "Sarabun_600SemiBold" },
+  itemSub: { fontSize: 12, marginTop: 3 },
   logoutBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#EF4444",
-    borderRadius: 14,
+    borderWidth: 1,
+    borderRadius: 16,
     paddingVertical: 14
   },
-  logoutText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" }
+  logoutText: { fontSize: 15, fontFamily: "Sarabun_700Bold" }
 });

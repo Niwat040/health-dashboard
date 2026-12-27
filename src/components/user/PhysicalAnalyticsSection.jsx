@@ -134,15 +134,23 @@ export default function PhysicalAnalyticsSection({
   );
 
   const sugarUnit = activeSugarType === "HbA1c" ? "%" : "mg/dL";
-  const gridColor = darkMode ? "#27272a" : "#e2e8f0";
-  const axisColor = darkMode ? "#a1a1aa" : "#64748b";
+  const gridColor = darkMode ? "rgba(168,230,207,0.08)" : "#e2e8f0";
+  const axisColor = darkMode ? "#8FA39A" : "#64748b";
   const tooltipStyle = {
-    backgroundColor: darkMode ? "#18181b" : "#ffffff",
-    borderColor: darkMode ? "#3f3f46" : "#e2e8f0",
-    borderRadius: "0.75rem",
+    backgroundColor: darkMode ? "#121C18" : "#ffffff",
+    borderColor: darkMode ? "rgba(168,230,207,0.18)" : "#e2e8f0",
+    borderRadius: "0.875rem",
     fontSize: "12px",
-    color: darkMode ? "#f4f4f5" : "#0f172a"
+    color: darkMode ? "#F1F5F2" : "#0f172a"
   };
+
+  // Dark Wellness accent palette (Light mode คงสีเดิม)
+  const weightBarColor = darkMode ? "#E2B8F5" : "#3b82f6";
+  const bmiLineColor = darkMode ? "#A8E6CF" : "#10b981";
+  const sbpColor = darkMode ? "#F3E59A" : "#ef4444";
+  const dbpColor = darkMode ? "#A8E6CF" : "#f59e0b";
+  const sugarColor = darkMode ? "#E2B8F5" : "#8b5cf6";
+  const hrColor = darkMode ? "#6EE7B7" : "#10b981";
 
   return (
     <section
@@ -185,9 +193,11 @@ export default function PhysicalAnalyticsSection({
                 darkMode
               )} ${
                 range === opt.id
-                  ? "bg-blue-600 text-white"
+                  ? darkMode
+                    ? "bg-[#F3E59A] text-[#0A110E] font-semibold"
+                    : "bg-blue-600 text-white"
                   : darkMode
-                    ? "text-slate-300 hover:bg-zinc-800"
+                    ? "text-[#8FA39A] hover:bg-[#1A2722] hover:text-[#F1F5F2]"
                     : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -278,9 +288,9 @@ export default function PhysicalAnalyticsSection({
                         yAxisId="left"
                         dataKey="weight"
                         name="Weight (kg)"
-                        fill="#3b82f6"
-                        fillOpacity={0.75}
-                        radius={[6, 6, 0, 0]}
+                        fill={weightBarColor}
+                        fillOpacity={0.85}
+                        radius={[8, 8, 0, 0]}
                         maxBarSize={28}
                         isAnimationActive={false}
                       />
@@ -289,7 +299,7 @@ export default function PhysicalAnalyticsSection({
                         type="natural"
                         dataKey="bmi"
                         name="BMI (kg/m²)"
-                        stroke="#10b981"
+                        stroke={bmiLineColor}
                         strokeWidth={2.5}
                         dot={{ r: 3 }}
                         connectNulls={false}
@@ -323,12 +333,12 @@ export default function PhysicalAnalyticsSection({
                     >
                       <defs>
                         <linearGradient id="userFillSbp" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#ef4444" stopOpacity={0.45} />
-                          <stop offset="95%" stopColor="#ef4444" stopOpacity={0.04} />
+                          <stop offset="5%" stopColor={sbpColor} stopOpacity={0.45} />
+                          <stop offset="95%" stopColor={sbpColor} stopOpacity={0.04} />
                         </linearGradient>
                         <linearGradient id="userFillDbp" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.45} />
-                          <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.04} />
+                          <stop offset="5%" stopColor={dbpColor} stopOpacity={0.45} />
+                          <stop offset="95%" stopColor={dbpColor} stopOpacity={0.04} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
@@ -354,7 +364,7 @@ export default function PhysicalAnalyticsSection({
                         type="natural"
                         dataKey="systolicBP"
                         name="SBP (mmHg)"
-                        stroke="#ef4444"
+                        stroke={sbpColor}
                         fill="url(#userFillSbp)"
                         strokeWidth={2}
                         connectNulls={false}
@@ -364,7 +374,7 @@ export default function PhysicalAnalyticsSection({
                         type="natural"
                         dataKey="diastolicBP"
                         name="DBP (mmHg)"
-                        stroke="#f59e0b"
+                        stroke={dbpColor}
                         fill="url(#userFillDbp)"
                         strokeWidth={2}
                         connectNulls={false}
@@ -398,9 +408,11 @@ export default function PhysicalAnalyticsSection({
                           darkMode
                         )} ${
                           activeSugarType === typeKey
-                            ? "bg-blue-600 text-white"
+                            ? darkMode
+                              ? "bg-[#F3E59A] text-[#0A110E] font-semibold"
+                              : "bg-blue-600 text-white"
                             : darkMode
-                              ? "bg-zinc-800 text-slate-300 hover:bg-zinc-700"
+                              ? "bg-[#121C18] text-[#8FA39A] hover:text-[#F1F5F2]"
                               : "bg-white text-slate-600 hover:bg-slate-100"
                         }`}
                       >
@@ -430,8 +442,8 @@ export default function PhysicalAnalyticsSection({
                     >
                       <defs>
                         <linearGradient id="userFillSugar" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.55} />
-                          <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.05} />
+                          <stop offset="5%" stopColor={sugarColor} stopOpacity={0.55} />
+                          <stop offset="95%" stopColor={sugarColor} stopOpacity={0.05} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
@@ -460,7 +472,7 @@ export default function PhysicalAnalyticsSection({
                         type="natural"
                         dataKey="bloodSugar"
                         name={`${activeSugarType} (${sugarUnit})`}
-                        stroke="#8b5cf6"
+                        stroke={sugarColor}
                         fill="url(#userFillSugar)"
                         strokeWidth={2}
                         isAnimationActive={false}
@@ -493,8 +505,8 @@ export default function PhysicalAnalyticsSection({
                     >
                       <defs>
                         <linearGradient id="userFillHr" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.5} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.05} />
+                          <stop offset="5%" stopColor={hrColor} stopOpacity={0.5} />
+                          <stop offset="95%" stopColor={hrColor} stopOpacity={0.05} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid
@@ -523,7 +535,7 @@ export default function PhysicalAnalyticsSection({
                         type="natural"
                         dataKey="heartRate"
                         name="Heart Rate (bpm)"
-                        stroke="#10b981"
+                        stroke={hrColor}
                         fill="url(#userFillHr)"
                         strokeWidth={2}
                         isAnimationActive={false}

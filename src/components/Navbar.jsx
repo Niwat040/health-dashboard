@@ -30,7 +30,7 @@ export default function Navbar({ onMenuClick }) {
     transition-colors
 
     ${darkMode
-          ? "bg-[#18181b] border-zinc-700 text-white"
+          ? "bg-[#121C18]/95 border-[#A8E6CF]/[0.08] text-[#F1F5F2] backdrop-blur-md"
           : "bg-white border-slate-200 text-zinc-900"
         }
   `}

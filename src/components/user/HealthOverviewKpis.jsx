@@ -154,7 +154,7 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
               aria-label={isEn ? "Update health record" : "อัปเดตข้อมูลสุขภาพ"}
               className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
                 darkMode
-                  ? "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
+                  ? "bg-[#1A2722] text-[#A8E6CF] hover:bg-[#23352E]"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -198,8 +198,18 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
         )}`}
       >
         {liveHeartRate && (
-          <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-500">
-            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-emerald-500" />
+          <span
+            className={`absolute right-4 top-4 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              darkMode
+                ? "bg-[#A8E6CF]/15 text-[#A8E6CF]"
+                : "bg-emerald-500/15 text-emerald-600"
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 animate-ping rounded-full ${
+                darkMode ? "bg-[#A8E6CF]" : "bg-emerald-500"
+              }`}
+            />
             LIVE
           </span>
         )}
@@ -207,10 +217,10 @@ export default function HealthOverviewKpis({ latestRecord, loading }) {
           className={`flex h-28 w-28 flex-col items-center justify-center rounded-full border-[5px] ${
             hrValue
               ? darkMode
-                ? "border-emerald-400/80 bg-emerald-500/5"
+                ? "border-[#A8E6CF] bg-[#A8E6CF]/[0.07] shadow-[0_0_24px_rgba(168,230,207,0.22)]"
                 : "border-lime-400 bg-lime-50/30"
               : darkMode
-                ? "border-zinc-700 bg-zinc-900/40"
+                ? "border-[#253630] bg-[#1A2722]/60"
                 : "border-slate-200 bg-slate-50"
           }`}
         >

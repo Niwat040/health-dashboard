@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
+    "@expo-google-fonts/sarabun": "^0.4.1",
     "@react-navigation/bottom-tabs": "^7.24.0",
     "@react-navigation/native": "^7.5.5",
     "@react-navigation/native-stack": "^7.22.0",
     "axios": "^1.23.0",
     "expo": "~58.1.5",
+    "expo-font": "~58.0.12",
     "expo-secure-store": "~58.0.4",
     "expo-status-bar": "~58.0.6",
     "lucide-react-native": "^1.96.0",
@@ -20,7 +22,7 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
+    "android": "(adb reverse tcp:5000 tcp:5000 || rem) && expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web"
   },

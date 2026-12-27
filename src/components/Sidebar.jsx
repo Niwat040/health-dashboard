@@ -217,7 +217,7 @@ export default function Sidebar({ onClose }) {
     <aside
       className={`flex min-h-screen w-64 flex-col p-5 transition-colors ${
         darkMode
-          ? "border-r border-white/[0.08] bg-[#111827] text-slate-100"
+          ? "border-r border-[#A8E6CF]/[0.08] bg-[#121C18] text-[#F1F5F2]"
           : "border-r border-slate-200 bg-white text-slate-900"
       }`}
     >
@@ -274,7 +274,13 @@ export default function Sidebar({ onClose }) {
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-all duration-200 ${focusRing(
                       darkMode
-                    )} ${isActive ? nav.active : nav.idle(darkMode)}`
+                    )} ${
+                      isActive
+                        ? darkMode
+                          ? nav.activeDark
+                          : nav.active
+                        : nav.idle(darkMode)
+                    }`
                   }
                 >
                   <span aria-hidden="true">{item.icon}</span>
@@ -297,7 +303,7 @@ export default function Sidebar({ onClose }) {
         <div
           className={`mt-6 rounded-2xl p-3 ${
             darkMode
-              ? "border border-white/[0.06] bg-slate-800/60"
+              ? "border border-[#A8E6CF]/[0.08] bg-[#1A2722]/90"
               : "bg-slate-100"
           }`}
         >

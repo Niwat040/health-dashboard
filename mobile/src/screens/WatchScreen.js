@@ -10,10 +10,12 @@ import {
 import { io } from "socket.io-client";
 import { Bluetooth, Heart, Radio, Save, Square } from "lucide-react-native";
 import api, { API_BASE_URL, getStoredToken } from "../config/api";
+import { useAppPreferences } from "../context/AppPreferencesContext";
 
 const SOCKET_URL = API_BASE_URL.replace(/\/api$/, "");
 
 export default function WatchScreen() {
+  const { colors, isEn, darkMode } = useAppPreferences();
   const [connected, setConnected] = useState(false);
   const [streaming, setStreaming] = useState(false);
   const [liveBpm, setLiveBpm] = useState(null);
@@ -90,122 +92,168 @@ export default function WatchScreen() {
         date: new Date().toISOString().split("T")[0],
         heartRate: liveBpm
       });
-      setStatusMsg(`บันทึกชีพจร ${liveBpm} BPM ลงประวัติสุขภาพแล้ว`);
+      setStatusMsg(
+        isEn
+          ? `Saved ${liveBpm} BPM to health history`
+          : `บันทึกชีพจร ${liveBpm} BPM ลงประวัติสุขภาพแล้ว`
+      );
     } catch (err) {
-      setStatusMsg(err.response?.data?.message || "บันทึกไม่สำเร็จ");
+      setStatusMsg(
+        err.response?.data?.message || (isEn ? "Failed to save" : "บันทึกไม่สำเร็จ")
+      );
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <View style={styles.card}>
-        <View style={styles.statusPill}>
-          <Radio size={14} color={connected ? "#10B981" : "#94A3B8"} />
-          <Text style={styles.statusText}>
-            {connected ? "เชื่อมต่อเซิร์ฟเวอร์เรียลไทม์แล้ว" : "กำลังเชื่อมต่อเซิร์ฟเวอร์..."}
+    <ScrollView
+      style={[styles.container, { backgroundColor: colors.bg }]}
+      contentContainerStyle={styles.content}
+    >
+      <View
+        style={[
+          styles.card,
+          { backgroundColor: colors.card, borderColor: colors.border }
+        ]}
+      >
+        <View style={[styles.statusPill, { backgroundColor: colors.surface }]}>
+          <Radio size={14} color={connected ? colors.mint : colors.muted} />
+          <Text style={[styles.statusText, { color: colors.text }]}>
+            {connected
+              ? isEn
+                ? "Real-time server connected"
+                : "เชื่อมต่อเซิร์ฟเวอร์เรียลไทม์แล้ว"
+              : isEn
+                ? "Connecting to server..."
+                : "กำลังเชื่อมต่อเซิร์ฟเวอร์..."}
           </Text>
         </View>
 
-        <View style={[styles.ring, streaming && styles.ringLive]}>
-          <Heart size={24} color="#EF4444" fill="#EF4444" />
-          <Text style={styles.bpm}>{liveBpm ?? "—"}</Text>
-          <Text style={styles.unit}>{streaming ? "LIVE BPM" : "BPM"}</Text>
+        <View
+          style={[
+            styles.ring,
+            {
+              borderColor: streaming ? colors.mint : colors.border,
+              backgroundColor: streaming
+                ? darkMode
+                  ? "rgba(168,230,207,0.1)"
+                  : "#ECFDF5"
+                : colors.surface
+            }
+          ]}
+        >
+          <Heart size={24} color="#F87171" fill="#F87171" />
+          <Text style={[styles.bpm, { color: colors.text }]}>
+            {liveBpm ?? "—"}
+          </Text>
+          <Text style={[styles.unit, { color: colors.mint }]}>
+            {streaming ? "LIVE BPM" : "BPM"}
+          </Text>
         </View>
 
-        <Text style={styles.title}>สแกนชีพจรแบบเรียลไทม์</Text>
-        <Text style={styles.desc}>
-          ส่งค่าชีพจรขึ้น Web Dashboard ทันทีผ่าน Socket.IO (รองรับ Bluetooth BLE
-          0x180D บนเครื่อง Android จริง และโหมดทดสอบบน Emulator)
+        <Text style={[styles.title, { color: colors.text }]}>
+          {isEn ? "Real-time Heart Rate Monitor" : "สแกนชีพจรแบบเรียลไทม์"}
+        </Text>
+        <Text style={[styles.desc, { color: colors.muted }]}>
+          {isEn
+            ? "Streams live BPM to Web Dashboard via Socket.IO (BLE 0x180D ready for Android watch)."
+            : "ส่งค่าชีพจรขึ้น Web Dashboard ทันทีผ่าน Socket.IO (รองรับ Bluetooth BLE 0x180D บนเครื่องจริง และโหมดทดสอบบน Emulator)"}
         </Text>
 
         <TouchableOpacity
-          style={[styles.button, streaming && styles.stopButton]}
+          style={[
+            styles.button,
+            { backgroundColor: streaming ? colors.danger : colors.primaryBg }
+          ]}
           onPress={toggleStream}
           activeOpacity={0.85}
         >
           {streaming ? (
             <Square size={16} color="#FFFFFF" fill="#FFFFFF" />
           ) : (
-            <Bluetooth size={18} color="#FFFFFF" />
+            <Bluetooth size={18} color={colors.primaryText} />
           )}
-          <Text style={styles.buttonText}>
-            {streaming ? "หยุดส่งชีพจรเรียลไทม์" : "เริ่มส่งชีพจรเรียลไทม์"}
+          <Text
+            style={[
+              styles.buttonText,
+              { color: streaming ? "#FFFFFF" : colors.primaryText }
+            ]}
+          >
+            {streaming
+              ? isEn
+                ? "Stop Live Stream"
+                : "หยุดส่งชีพจรเรียลไทม์"
+              : isEn
+                ? "Start Live Heart Rate"
+                : "เริ่มส่งชีพจรเรียลไทม์"}
           </Text>
         </TouchableOpacity>
 
         {liveBpm !== null && (
           <TouchableOpacity
-            style={styles.saveButton}
+            style={[
+              styles.saveButton,
+              { backgroundColor: colors.surface, borderColor: colors.border }
+            ]}
             onPress={handleSaveToHistory}
             disabled={saving}
           >
             {saving ? (
-              <ActivityIndicator color="#2563EB" />
+              <ActivityIndicator color={colors.mint} />
             ) : (
               <>
-                <Save size={16} color="#2563EB" />
-                <Text style={styles.saveButtonText}>
-                  บันทึก {liveBpm} BPM ลงประวัติสุขภาพ
+                <Save size={16} color={colors.mint} />
+                <Text style={[styles.saveButtonText, { color: colors.mint }]}>
+                  {isEn
+                    ? `Save ${liveBpm} BPM to History`
+                    : `บันทึก ${liveBpm} BPM ลงประวัติสุขภาพ`}
                 </Text>
               </>
             )}
           </TouchableOpacity>
         )}
 
-        {statusMsg ? <Text style={styles.msg}>{statusMsg}</Text> : null}
+        {statusMsg ? (
+          <Text style={[styles.msg, { color: colors.mint }]}>{statusMsg}</Text>
+        ) : null}
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F6F8" },
+  container: { flex: 1 },
   content: { flexGrow: 1, padding: 20, justifyContent: "center" },
   card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
+    borderWidth: 1,
+    borderRadius: 28,
     padding: 24,
-    alignItems: "center",
-    elevation: 2
+    alignItems: "center"
   },
   statusPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#F8FAFC",
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 999,
-    marginBottom: 18
+    marginBottom: 20
   },
-  statusText: { fontSize: 12, fontWeight: "600", color: "#475569" },
+  statusText: { fontSize: 12, fontFamily: "Sarabun_600SemiBold" },
   ring: {
-    width: 148,
-    height: 148,
-    borderRadius: 74,
+    width: 152,
+    height: 152,
+    borderRadius: 76,
     borderWidth: 6,
-    borderColor: "#CBD5E1",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#F8FAFC",
-    marginBottom: 18
+    marginBottom: 20
   },
-  ringLive: {
-    borderColor: "#10B981",
-    backgroundColor: "#ECFDF5"
-  },
-  bpm: { fontSize: 38, fontWeight: "800", color: "#0F172A", marginTop: 4 },
-  unit: { fontSize: 12, fontWeight: "700", color: "#10B981" },
-  title: { fontSize: 18, fontWeight: "700", color: "#0F172A", textAlign: "center" },
-  desc: {
-    fontSize: 12,
-    color: "#64748B",
-    textAlign: "center",
-    marginTop: 6,
-    lineHeight: 19
-  },
+  bpm: { fontSize: 40, fontFamily: "Sarabun_700Bold", marginTop: 2 },
+  unit: { fontSize: 12, fontFamily: "Sarabun_700Bold" },
+  title: { fontSize: 18, fontFamily: "Sarabun_700Bold", textAlign: "center" },
+  desc: { fontSize: 12, textAlign: "center", marginTop: 6, lineHeight: 19 },
   button: {
     marginTop: 20,
     width: "100%",
@@ -213,12 +261,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: "#2563EB",
     paddingVertical: 14,
-    borderRadius: 14
+    borderRadius: 16
   },
-  stopButton: { backgroundColor: "#EF4444" },
-  buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+  buttonText: { fontSize: 15, fontFamily: "Sarabun_700Bold" },
   saveButton: {
     marginTop: 12,
     width: "100%",
@@ -227,11 +273,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     borderWidth: 1,
-    borderColor: "#BFDBFE",
-    backgroundColor: "#EFF6FF",
     paddingVertical: 12,
-    borderRadius: 14
+    borderRadius: 16
   },
-  saveButtonText: { color: "#2563EB", fontSize: 14, fontWeight: "700" },
-  msg: { marginTop: 12, fontSize: 13, color: "#10B981", fontWeight: "600", textAlign: "center" }
+  saveButtonText: { fontSize: 14, fontFamily: "Sarabun_700Bold" },
+  msg: { marginTop: 12, fontSize: 13, fontFamily: "Sarabun_600SemiBold", textAlign: "center" }
 });

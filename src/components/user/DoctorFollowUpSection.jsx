@@ -137,7 +137,7 @@ export default function DoctorFollowUpSection() {
           aria-label={isEn ? "View all follow-ups" : "ดูรายการติดตามผลทั้งหมด"}
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
             darkMode
-              ? "bg-zinc-800 text-zinc-200 hover:bg-zinc-700"
+              ? "bg-[#1A2722] text-[#A8E6CF] hover:bg-[#23352E]"
               : "bg-slate-100 text-slate-700 hover:bg-slate-200"
           }`}
         >
@@ -191,14 +191,14 @@ export default function DoctorFollowUpSection() {
                     to="/follow-ups"
                     className={`flex items-center gap-3 rounded-2xl p-3 transition-colors ${
                       darkMode
-                        ? "bg-zinc-900/70 hover:bg-zinc-800"
+                        ? "bg-[#1A2722] hover:bg-[#22332C]"
                         : "bg-slate-50 hover:bg-slate-100/90"
                     }`}
                   >
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-xs ${
                         darkMode
-                          ? "bg-zinc-800 text-amber-300"
+                          ? "bg-[#121C18] text-[#F3E59A]"
                           : "bg-white text-amber-600"
                       }`}
                     >
@@ -257,14 +257,14 @@ export default function DoctorFollowUpSection() {
                     to="/recommendations"
                     className={`flex items-center gap-3 rounded-2xl p-3 transition-colors ${
                       darkMode
-                        ? "bg-zinc-900/70 hover:bg-zinc-800"
+                        ? "bg-[#1A2722] hover:bg-[#22332C]"
                         : "bg-slate-50 hover:bg-slate-100/90"
                     }`}
                   >
                     <div
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full shadow-xs ${
                         darkMode
-                          ? "bg-zinc-800 text-blue-300"
+                          ? "bg-[#121C18] text-[#E2B8F5]"
                           : "bg-white text-blue-600"
                       }`}
                     >

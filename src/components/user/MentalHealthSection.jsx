@@ -70,15 +70,17 @@ export default function MentalHealthSection() {
 
   const mentalStatus = latest ? calculateMentalLevel(latest) : null;
 
-  const gridColor = darkMode ? "#27272a" : "#e2e8f0";
-  const axisColor = darkMode ? "#a1a1aa" : "#64748b";
+  const gridColor = darkMode ? "rgba(168,230,207,0.08)" : "#e2e8f0";
+  const axisColor = darkMode ? "#8FA39A" : "#64748b";
   const tooltipStyle = {
-    backgroundColor: darkMode ? "#18181b" : "#ffffff",
-    borderColor: darkMode ? "#3f3f46" : "#e2e8f0",
-    borderRadius: "0.75rem",
+    backgroundColor: darkMode ? "#121C18" : "#ffffff",
+    borderColor: darkMode ? "rgba(168,230,207,0.18)" : "#e2e8f0",
+    borderRadius: "0.875rem",
     fontSize: "12px",
-    color: darkMode ? "#f4f4f5" : "#0f172a"
+    color: darkMode ? "#F1F5F2" : "#0f172a"
   };
+  const phq9Color = darkMode ? "#A8E6CF" : "#3b82f6";
+  const st5Color = darkMode ? "#E2B8F5" : "#ec4899";
 
   return (
     <section
@@ -224,8 +226,8 @@ export default function MentalHealthSection() {
                   >
                     <defs>
                       <linearGradient id="userFillPhq9" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.55} />
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.05} />
+                        <stop offset="5%" stopColor={phq9Color} stopOpacity={0.55} />
+                        <stop offset="95%" stopColor={phq9Color} stopOpacity={0.05} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -251,7 +253,7 @@ export default function MentalHealthSection() {
                       type="natural"
                       dataKey="phq9"
                       name="PHQ-9"
-                      stroke="#3b82f6"
+                      stroke={phq9Color}
                       fill="url(#userFillPhq9)"
                       strokeWidth={2}
                       isAnimationActive={false}
@@ -278,8 +280,8 @@ export default function MentalHealthSection() {
                   >
                     <defs>
                       <linearGradient id="userFillSt5" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#ec4899" stopOpacity={0.55} />
-                        <stop offset="95%" stopColor="#ec4899" stopOpacity={0.05} />
+                        <stop offset="5%" stopColor={st5Color} stopOpacity={0.55} />
+                        <stop offset="95%" stopColor={st5Color} stopOpacity={0.05} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid
@@ -305,7 +307,7 @@ export default function MentalHealthSection() {
                       type="natural"
                       dataKey="st5"
                       name="ST-5"
-                      stroke="#ec4899"
+                      stroke={st5Color}
                       fill="url(#userFillSt5)"
                       strokeWidth={2}
                       isAnimationActive={false}

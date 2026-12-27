@@ -56,9 +56,11 @@ export default function WelcomeHeader() {
         <div className="flex shrink-0 flex-wrap items-center gap-2.5">
           <Link
             to="/records"
-            className={`inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 ${focusRing(
+            className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold shadow-sm transition ${
               darkMode
-            )}`}
+                ? "bg-[#F3E59A] text-[#0A110E] hover:bg-[#efe085]"
+                : "bg-blue-600 text-white hover:bg-blue-700"
+            } ${focusRing(darkMode)}`}
           >
             <PlusCircle size={18} aria-hidden="true" />
             <span>{isEn ? "Add Health Record" : "บันทึกข้อมูลสุขภาพ"}</span>

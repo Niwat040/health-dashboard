@@ -12,9 +12,12 @@ import {
 } from "react-native";
 import { HeartPulse } from "lucide-react-native";
 import { useAuth } from "../context/AuthContext";
+import { useAppPreferences } from "../context/AppPreferencesContext";
 
 export default function RegisterScreen({ navigation }) {
   const { register } = useAuth();
+  const { darkMode, isEn, colors } = useAppPreferences();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,15 +27,21 @@ export default function RegisterScreen({ navigation }) {
 
   const handleRegister = async () => {
     if (!name.trim() || !email.trim() || !password) {
-      setError("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+      setError(isEn ? "Please fill in all fields" : "กรุณากรอกข้อมูลให้ครบทุกช่อง");
       return;
     }
     if (password.length < 6) {
-      setError("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
+      setError(
+        isEn
+          ? "Password must be at least 6 characters"
+          : "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร"
+      );
       return;
     }
     if (password !== confirmPassword) {
-      setError("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน");
+      setError(
+        isEn ? "Passwords do not match" : "รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน"
+      );
       return;
     }
 
@@ -43,7 +52,7 @@ export default function RegisterScreen({ navigation }) {
     } catch (err) {
       setError(
         err.response?.data?.message ||
-          `เชื่อมต่อไม่ได้: ${err.message || "Network Error"}`
+          `${isEn ? "Connection failed" : "เชื่อมต่อไม่ได้"}: ${err.message || "Network Error"}`
       );
     } finally {
       setLoading(false);
@@ -52,37 +61,69 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.bg }]}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView contentContainerStyle={styles.scroll}>
-        <View style={styles.card}>
-          <View style={styles.logoWrap}>
-            <HeartPulse size={28} color="#FFFFFF" />
+        <View
+          style={[
+            styles.card,
+            { backgroundColor: colors.card, borderColor: colors.border }
+          ]}
+        >
+          <View
+            style={[
+              styles.logoWrap,
+              { backgroundColor: darkMode ? "rgba(168,230,207,0.14)" : "#2563EB" }
+            ]}
+          >
+            <HeartPulse size={28} color={darkMode ? colors.mint : "#FFFFFF"} />
           </View>
 
-          <Text style={styles.title}>สมัครสมาชิก</Text>
-          <Text style={styles.subtitle}>
-            สร้างบัญชีผู้ใช้งานทั่วไปเพื่อติดตามสุขภาพและเชื่อมต่อนาฬิกา
+          <Text style={[styles.title, { color: colors.text }]}>
+            {isEn ? "Create Account" : "สมัครสมาชิก"}
+          </Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
+            {isEn
+              ? "Register your personal wellness account to sync with your smartwatch."
+              : "สร้างบัญชีผู้ใช้งานทั่วไปเพื่อติดตามสุขภาพและเชื่อมต่อนาฬิกา"}
           </Text>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>ชื่อ-นามสกุล</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>
+              {isEn ? "Full Name" : "ชื่อ-นามสกุล"}
+            </Text>
             <TextInput
-              style={styles.input}
-              placeholder="สมหญิง ทดสอบ"
-              placeholderTextColor="#94A3B8"
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  color: colors.text
+                }
+              ]}
+              placeholder={isEn ? "Full name" : "สมหญิง ทดสอบ"}
+              placeholderTextColor={colors.muted}
               value={name}
               onChangeText={setName}
             />
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>อีเมล</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>
+              {isEn ? "Email" : "อีเมล"}
+            </Text>
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  color: colors.text
+                }
+              ]}
               placeholder="you@example.com"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.muted}
               keyboardType="email-address"
               autoCapitalize="none"
               value={email}
@@ -91,11 +132,20 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>
+              {isEn ? "Password (min 6 chars)" : "รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)"}
+            </Text>
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  color: colors.text
+                }
+              ]}
               placeholder="••••••••"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.muted}
               secureTextEntry
               value={password}
               onChangeText={setPassword}
@@ -103,28 +153,45 @@ export default function RegisterScreen({ navigation }) {
           </View>
 
           <View style={styles.fieldGroup}>
-            <Text style={styles.label}>ยืนยันรหัสผ่าน</Text>
+            <Text style={[styles.label, { color: colors.muted }]}>
+              {isEn ? "Confirm Password" : "ยืนยันรหัสผ่าน"}
+            </Text>
             <TextInput
-              style={styles.input}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                  color: colors.text
+                }
+              ]}
               placeholder="••••••••"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor={colors.muted}
               secureTextEntry
               value={confirmPassword}
               onChangeText={setConfirmPassword}
             />
           </View>
 
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? (
+            <Text style={[styles.error, { color: colors.danger }]}>{error}</Text>
+          ) : null}
 
           <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              { backgroundColor: colors.primaryBg },
+              loading && styles.buttonDisabled
+            ]}
             onPress={handleRegister}
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
+              <ActivityIndicator color={colors.primaryText} />
             ) : (
-              <Text style={styles.buttonText}>สมัครสมาชิก</Text>
+              <Text style={[styles.buttonText, { color: colors.primaryText }]}>
+                {isEn ? "Register" : "สมัครสมาชิก"}
+              </Text>
             )}
           </TouchableOpacity>
 
@@ -132,8 +199,12 @@ export default function RegisterScreen({ navigation }) {
             style={styles.linkRow}
             onPress={() => navigation.navigate("Login")}
           >
-            <Text style={styles.linkMuted}>มีบัญชีอยู่แล้ว? </Text>
-            <Text style={styles.linkAccent}>เข้าสู่ระบบ</Text>
+            <Text style={[styles.linkMuted, { color: colors.muted }]}>
+              {isEn ? "Already have an account? " : "มีบัญชีอยู่แล้ว? "}
+            </Text>
+            <Text style={[styles.linkAccent, { color: colors.mint }]}>
+              {isEn ? "Sign In" : "เข้าสู่ระบบ"}
+            </Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -142,61 +213,38 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F4F6F8" },
+  container: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 20 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 24,
-    padding: 24,
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.06,
-    shadowRadius: 20,
-    elevation: 4
-  },
+  card: { borderWidth: 1, borderRadius: 28, padding: 24 },
   logoWrap: {
     width: 52,
     height: 52,
-    borderRadius: 16,
-    backgroundColor: "#2563EB",
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16
   },
-  title: { fontSize: 24, fontWeight: "700", color: "#0F172A" },
-  subtitle: {
-    fontSize: 13,
-    color: "#64748B",
-    marginTop: 6,
-    marginBottom: 20,
-    lineHeight: 19
-  },
+  title: { fontSize: 24, fontFamily: "Sarabun_700Bold" },
+  subtitle: { fontSize: 13, marginTop: 6, marginBottom: 20, lineHeight: 20 },
   fieldGroup: { marginBottom: 12 },
-  label: { fontSize: 12, fontWeight: "600", color: "#475569", marginBottom: 6 },
+  label: { fontSize: 12, fontFamily: "Sarabun_600SemiBold", marginBottom: 6 },
   input: {
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-    borderRadius: 14,
+    borderRadius: 16,
     paddingHorizontal: 14,
     paddingVertical: 11,
-    fontSize: 15,
-    color: "#0F172A",
-    backgroundColor: "#F8FAFC"
+    fontSize: 15
   },
-  error: { color: "#DC2626", fontSize: 13, marginBottom: 12 },
+  error: { fontSize: 13, marginBottom: 12 },
   button: {
-    backgroundColor: "#2563EB",
-    borderRadius: 14,
+    borderRadius: 16,
     paddingVertical: 14,
     alignItems: "center",
     marginTop: 6
   },
   buttonDisabled: { opacity: 0.6 },
-  buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
-  linkRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginTop: 18
-  },
-  linkMuted: { fontSize: 13, color: "#64748B" },
-  linkAccent: { fontSize: 13, fontWeight: "700", color: "#2563EB" }
+  buttonText: { fontSize: 15, fontFamily: "Sarabun_700Bold" },
+  linkRow: { flexDirection: "row", justifyContent: "center", marginTop: 18 },
+  linkMuted: { fontSize: 13 },
+  linkAccent: { fontSize: 13, fontFamily: "Sarabun_700Bold" }
 });
